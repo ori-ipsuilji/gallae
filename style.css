@@ -235,3 +235,13 @@ textarea{min-height:78px;resize:vertical}
 @media(max-width:520px){.sky{min-height:530px}.how li:before{transform:scale(1,0)}.night{padding-bottom:170px}}
 .calm *{transition:none!important;animation:none!important}
 .calm .how li:before{transform:none}.calm .how li:after{scale:1}
+
+/* 상황별 안내 */
+.tipbar{display:flex;align-items:center;gap:8px 12px;background:#fff;border-radius:18px;padding:14px 14px 14px 18px;margin-bottom:28px}
+.tipbar div{flex:1}.tipbar p{color:var(--mute);font-size:14px;line-height:1.45}
+.resend{display:flex;align-items:center;gap:12px;background:#fff3c4;border-radius:14px;padding:11px 12px 11px 16px;margin:8px 0;font-size:15px}
+.resend span{flex:1}.resend button{background:var(--ink);color:#fff}
+.steps{counter-reset:s;display:grid;gap:14px}
+.steps li{counter-increment:s;position:relative;padding-left:44px;min-height:32px}
+.steps li:before{content:counter(s);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;border:5px solid #d9432b;display:grid;place-items:center;font-weight:800;font-size:14px}
+@media(max-width:520px){dialog .resend{flex-direction:column;align-items:stretch}dialog .resend span{flex:none}}

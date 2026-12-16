@@ -178,6 +178,7 @@ function route() {
   if (h.startsWith('#s=')) { const raw = h.slice(3); history.replaceState(null, '', location.pathname); trip = null; render(); return receive(raw); }
   const id = h.startsWith('#t=') ? h.slice(3) : '';
   const next = trips.find(t => t.id === id) || null;
+  if (id && !next) { history.replaceState(null, '', location.pathname); trip = null; render(); return openDlg('이 여행은 여기에 없어요', '<p>여행은 만든 사람의 브라우저에만 저장돼요. 주소창의 주소를 받았다면, 보낸 사람에게 갈래의 <b>보내기</b> 버튼으로 다시 보내달라고 해주세요.</p><p class="small mute">내가 만든 여행이라면 만들 때 쓴 브라우저에서 열어보세요.</p><div class="acts"><button type="button" class="main" data-a="close">확인</button></div>'); }
   if (next !== trip) { tab = 'plan'; day = 'all'; picking = false; bigMap = false; fitKey = ''; scrollTo(0, 0); }
   trip = next; render(); if (trip) setTimeout(firstTour, 400);
 }
@@ -211,12 +212,12 @@ function renderHome() {
   const list = [...trips].sort((a, b) => { const pa = a.end < today(), pb = b.end < today(); return pa - pb || (pa ? b.start.localeCompare(a.start) : a.start.localeCompare(b.start)); });
   const g = GUIDES.filter(x => area === 'all' || x.cc === area);
   app.innerHTML = `<main class="home"><header class="sky">${dayScene()}<div class="wrap"><div class="brand"><img src="icon.svg" alt="">갈래</div>
-  <div class="hero"><div><h1>이번엔<br>어디로 갈래?</h1><p>가고 싶은 곳을 모아 날짜별로 놓으면 지도에 동선이 그려져요. 로그인은 필요 없어요.</p></div><button class="main" data-a="newTrip">${ico('plus')}새 여행</button></div></div></header><div class="wrap">
+  <div class="hero"><div><h1>이번엔<br>어디로 갈래?</h1><p>가고 싶은 곳을 모아 날짜별로 놓으면 지도에 동선이 그려져요. 로그인은 필요 없어요.</p></div><button class="main" data-a="newTrip">${ico('plus')}새 여행</button></div></div></header><div class="wrap">${tipHtml()}
   ${list.length ? `<div class="trips">${list.map(t => `<a class="trip" href="#t=${t.id}">${cover(t.cover)}<div><h2>${esc(t.title)}</h2><p class="mute">${fmt(t.start)} ~ ${fmt(t.end)} · ${dday(t)}</p></div></a>`).join('')}</div>`
     : `<ol class="how${howSeen ? ' on' : ''}"><li><b>여행 만들기</b><span>날짜만 정하면 돼요. 아래 예시를 골라 시작해도 좋아요.</span></li><li><b>장소 담기</b><span>이름으로 찾거나 추천 장소에서 골라요. 날짜는 나중에 정해도 돼요.</span></li><li><b>순서 정하기</b><span>끌어서 옮기거나 가까운 순서로 한 번에 정리해요.</span></li><li><b>친구에게 보내기</b><span>링크나 이미지로 보내요. 친구도 로그인 없이 봐요.</span></li></ol>`}
   <section class="samples"><div class="sh"><h2>이런 여행은 어때요?</h2><div class="seg">${[['all', '전체'], ...Object.entries(LANDS).map(([k, l]) => [k, l.name])].map(([k, n]) => `<button data-a="area" data-v="${k}" aria-pressed="${area === k}">${n}</button>`).join('')}</div></div>
   <div class="sgrid">${g.map(x => `<button class="scard" data-a="guide" data-v="${x.id}">${cover(x.cover)}<span><b>${x.name}</b><small>${x.area} · ${x.days - 1}박 ${x.days}일</small><small>${x.sum}</small></span></button>`).join('')}</div></section>
-  </div><footer class="night">${nightScene()}<div class="foot wrap"><p>여행은 지금 쓰는 이 브라우저에만 저장돼요. 방문 기록과 사이트 데이터를 지우면 함께 사라지니 가끔 백업해 두세요.</p><p style="margin-top:6px">지도·검색 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · 날씨 <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · 환율 <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a></p><div class="row" style="margin-top:8px">${list.length ? '<button data-a="backup">전체 백업</button>' : ''}<button data-a="restore">백업 파일 불러오기</button><button data-a="motion">${calm.matches ? '움직임 켜기' : '움직임 끄기'}</button></div></div></footer></main>`;
+  </div><footer class="night">${nightScene()}<div class="foot wrap"><p>여행은 지금 쓰는 이 브라우저에만 저장돼요. 방문 기록과 사이트 데이터를 지우면 함께 사라지니 가끔 백업해 두세요.</p><p style="margin-top:6px">지도·검색 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · 날씨 <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · 환율 <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a></p><div class="row" style="margin-top:8px">${list.length ? '<button data-a="backup">전체 백업</button>' : ''}<button data-a="restore">백업 파일 불러오기</button><button data-a="invite">친구에게 갈래 알려주기</button><button data-a="motion">${calm.matches ? '움직임 켜기' : '움직임 끄기'}</button></div></div></footer></main>`;
   const how = $('.how');
   if (how && !howSeen) { if (!('IntersectionObserver' in window)) { howSeen = true; how.classList.add('on'); } else new IntersectionObserver((e, io) => { if (e.some(x => x.isIntersecting)) { howSeen = true; how.classList.add('on'); io.disconnect(); } }, { threshold: .35 }).observe(how); }
   onScroll();
@@ -247,7 +248,7 @@ function renderPlan() {
   const shown = day === 'all' ? Array.from({ length: n }, (_, i) => i) : [day];
   const guide = guideOf();
   const start = trip.places.length ? '' : `<div class="box start"><h2>${guide ? `${guide.name}, 어디부터 갈까요?` : '가고 싶은 곳부터 담아볼까요?'}</h2><p class="mute">날짜는 몰라도 괜찮아요. 일단 담아두고 나중에 끌어서 날짜에 넣으면 돼요.</p><div class="row">${guide ? '<button class="main" data-a="recs">추천 장소 보기</button>' : ''}<button data-a="addPlace">이름으로 찾기</button></div></div>`;
-  $('.body').innerHTML = start + shown.map(d => {
+  $('.body').innerHTML = (staleSent() ? '<div class="resend"><span>보낸 뒤에 일정이 바뀌었어요. 친구는 아직 예전 일정을 보고 있어요.</span><button data-a="share">다시 보내기</button></div>' : '') + start + shown.map(d => {
     const ps = of(d), loc = ps.filter(has);
     return `<section class="day" style="--c:${color(d)}"><div class="dayhead"><h2>${d + 1}일차</h2><span class="mute small">${fmt(dayIso(trip, d))}${w[dayIso(trip, d)] ? ' · ' + w[dayIso(trip, d)] : ''}${loc.length > 1 ? ` · 직선 ${km(pathLen(loc))}` : ''}</span></div>
     <ol class="stops line" data-day="${d}" data-empty="아직 비어 있어요. 장소를 추가하거나 찜한 곳을 끌어오세요.">${ps.map((p, i) => stopHtml(p, i, ps[i - 1])).join('')}</ol>
@@ -544,6 +545,45 @@ function noteDlg(c) {
     (d, err) => { const v = { t: d.get('t').trim(), d: d.get('d').trim() }; if (!v.t) return err('제목을 적어주세요.'); if (change(t => { const x = c && t.notes.find(y => y.id === c.id); if (x) Object.assign(x, v); else t.notes.push({ id: uid(), ...v }); })) closeDlg(); else err(FULL); });
 }
 
+/* ---------- 필요한 순간에만 나오는 안내 ---------- */
+const APP = location.origin + location.pathname;
+const getFlag = k => { try { return localStorage.getItem(k); } catch { return null; } }, setFlag = (k, v) => { try { localStorage.setItem(k, v); } catch { } };
+/* 메신저나 SNS 앱 안에서 열린 화면은 저장 공간이 따로라서, 여행을 만들기 전에 알려줍니다 */
+function inApp() { const u = navigator.userAgent; return /KAKAOTALK/i.test(u) ? '카카오톡' : /Instagram/i.test(u) ? '인스타그램' : /NAVER\(inapp/i.test(u) ? '네이버 앱' : /\bLine\//i.test(u) ? '라인' : /FBAN|FBAV/.test(u) ? '페이스북' : ''; }
+const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), isAndroid = () => /Android/.test(navigator.userAgent);
+const installed = () => matchMedia('(display-mode:standalone)').matches || navigator.standalone === true;
+let installer = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installer = e; if (!trip && !dlg.open) render(); });
+addEventListener('appinstalled', () => { installer = null; if (!trip) render(); });
+async function openOutside(url = location.href) {
+  if (/KAKAOTALK/i.test(navigator.userAgent)) { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(url); return; }
+  if (isAndroid()) { location.href = 'intent://' + url.replace(/^https?:\/\//, '') + '#Intent;scheme=https;end'; return; }
+  const ok = await copy(url, '링크를 복사했어요. 사파리 주소창에 붙여넣으세요.'); if (!ok) toast('화면의 메뉴에서 다른 브라우저로 열기를 눌러주세요.');
+}
+function tipHtml() {
+  const a = inApp();
+  if (a) return `<aside class="tipbar"><div><b>지금 ${a} 안에서 보고 있어요</b><p>여기서 만든 여행은 사파리나 크롬에서 안 보일 수 있어요. 브라우저에서 시작하는 게 안전해요.</p></div><button class="sun" data-a="outside">${isAndroid() || a === '카카오톡' ? '브라우저로 열기' : '링크 복사'}</button></aside>`;
+  if (installed() || getFlag('gallae.install') || !(isIOS() || isAndroid() || installer)) return '';
+  return `<aside class="tipbar"><div><b>홈 화면에 두면 앱처럼 열려요</b><p>${isIOS() && !trips.length ? '아이폰은 여행을 만들기 전에 추가하는 게 좋아요.' : '주소를 찾을 필요 없이 바로 열 수 있어요.'}</p></div><button class="sun" data-a="install">추가하기</button><button class="ico quiet" data-a="noInstall" aria-label="이 안내 닫기">${ico('x')}</button></aside>`;
+}
+async function install() {
+  if (installer) { const p = installer; installer = null; await p.prompt(); const r = await p.userChoice; if (r.outcome === 'accepted') setFlag('gallae.install', '1'); return render(); }
+  const ios = isIOS();
+  openDlg('홈 화면에 추가하기', `<ol class="steps">${(ios ? ['화면의 공유 버튼을 눌러요. 네모에서 화살표가 올라가는 모양이에요.', '목록을 내려 <b>홈 화면에 추가</b>를 눌러요.', '홈 화면에 생긴 갈래를 열고, 거기서 여행을 만들어요.'] : ['브라우저의 메뉴 버튼을 눌러요. 크롬은 점 세 개 모양이에요.', '<b>홈 화면에 추가</b> 또는 <b>앱 설치</b>를 눌러요.', '홈 화면에 생긴 갈래를 열어요.']).map(x => `<li>${x}</li>`).join('')}</ol>
+  ${ios && trips.length ? '<p class="small">아이폰에서는 홈 화면의 갈래가 따로 저장돼서 지금 여행이 안 보일 수 있어요. 먼저 <b>전체 백업</b>을 저장한 뒤, 새로 연 갈래에서 불러오세요.</p>' : ''}
+  <div class="acts">${ios && trips.length ? '<button type="button" data-a="backup">전체 백업</button>' : ''}<button type="button" class="main" data-a="close">알겠어요</button></div>`);
+}
+async function invite() {
+  const text = '여행 일정 짜는 사이트야. 로그인 없이 바로 쓸 수 있어. 처음이면 예시 여행을 하나 골라서 시작해봐!';
+  if (navigator.share) { try { await navigator.share({ title: '갈래', text, url: APP }); } catch { } return; }
+  if (!await copy(text + '\n' + APP, '소개 글과 링크를 복사했어요. 친구에게 붙여넣으세요.')) toast('복사하지 못했어요. 주소창의 주소를 보내주세요.');
+}
+/* 보낸 뒤에 일정이 바뀌면 다시 보내라고 알려줍니다. 내용이 아니라 짧은 지문만 기억합니다 */
+function print(t) { const { i, ...v } = pack(t, false, false); let h = 5381; for (const c of JSON.stringify(v)) h = (h * 33 ^ c.codePointAt(0)) >>> 0; return h.toString(36); }
+const sentMap = () => { try { return JSON.parse(getFlag('gallae.sent')) || {}; } catch { return {}; } };
+const markSent = () => { const m = sentMap(); m[trip.id] = print(trip); setFlag('gallae.sent', JSON.stringify(m)); if (tab === 'plan') render(); };
+const staleSent = () => { const v = sentMap()[trip.id]; return !!v && v !== print(trip); };
+
 /* ---------- 보내기와 받기. 내용은 # 뒤에 들어가서 서버로 전송되지 않습니다 ---------- */
 const r5 = n => n === null ? null : +n.toFixed(5);
 function pack(t, money, notes) {
@@ -559,28 +599,30 @@ function shareDlg() {
   const f = openDlg('친구에게 보내기', `<p>링크를 열면 로그인 없이 일정을 보고, 자기 여행으로 저장해서 고칠 수 있어요.</p>
   <div><label class="check"><input type="checkbox" name="m">가계부도 같이 보내기</label><label class="check"><input type="checkbox" name="o">예약과 메모도 같이 보내기</label></div>
   <label class="f">링크<input name="link" readonly></label>
-  <p class="small mute">지금 일정을 담은 사본이에요. 나중에 고치면 링크를 다시 보내주세요. 장소 메모까지 들어 있고, 링크가 있으면 누구나 볼 수 있어요.</p><p class="small long" hidden>일정이 많아 링크가 길어요. 메신저에서 링크가 잘리면 파일로 보내주세요.</p>
+  <p class="small mute">지금 일정을 담은 사본이에요. 나중에 고치면 링크를 다시 보내주세요. 같이 가는 여행은 한 명이 맡아서 고치면 덜 헷갈려요. 주소창의 주소로는 일정이 안 보이니 꼭 이 링크를 보내세요. 장소 메모까지 들어 있고, 링크가 있으면 누구나 볼 수 있어요.</p><p class="small long" hidden>일정이 많아 링크가 길어요. 메신저에서 링크가 잘리면 파일로 보내주세요.</p>
   <div class="acts"><button type="button" data-a="image">${ico('image')}이미지로 저장</button><button type="button" data-a="file">파일로 저장</button>${navigator.share ? '<button type="button" class="via">다른 앱으로 보내기</button>' : ''}<button class="main">링크 복사</button></div>`,
-    async () => { if (await copy(f.link.value, '링크를 복사했어요.')) closeDlg(); else { f.link.select(); toast('복사하지 못했어요. 선택된 링크를 직접 복사해 주세요.'); } });
+    async () => { if (await copy(f.link.value, '링크를 복사했어요. 친구에게 붙여넣으세요.')) { markSent(); closeDlg(); } else { f.link.select(); toast('복사하지 못했어요. 선택된 링크를 직접 복사해 주세요.'); } });
   const up = () => { f.link.value = linkFor(f.m.checked, f.o.checked); $('.long', f).hidden = f.link.value.length < 4000; };
   f.m.onchange = f.o.onchange = up; up();
-  const via = $('.via', f); if (via) via.onclick = () => navigator.share({ title: trip.title, url: f.link.value }).then(closeDlg, () => { });
+  const via = $('.via', f); if (via) via.onclick = () => navigator.share({ title: trip.title, text: `${trip.title} 일정이야. 로그인 없이 바로 볼 수 있어.`, url: f.link.value }).then(() => { markSent(); closeDlg(); }, () => { });
 }
 function receive(raw) {
   let t = null, j = null;
   try { j = JSON.parse(LZString.decompressFromEncodedURIComponent(raw.replace(/_/g, '+'))); t = unpack(j); } catch { }
   if (!t) return openDlg('링크를 열지 못했어요', '<p>링크가 중간에 잘린 것 같아요. 보낸 사람에게 다시 받거나 파일로 받아주세요.</p><div class="acts"><button type="button" class="main" data-a="close">확인</button></div>');
-  incoming(t, !!j.x, !!j.o);
+  incoming(t, !!j.x, !!j.o, false, APP + '#s=' + raw);
 }
-function incoming(t, money, notes, full) {
+function incoming(t, money, notes, full, url) {
   const mine = trips.find(x => x.id === t.id);
-  const f = openDlg(t.title, `${cover(t.cover).replace('class="cover"', 'class="cover" style="width:100%;height:130px;border-radius:14px"')}<p>${fmt(t.start)} ~ ${fmt(t.end)} · 장소 ${t.places.length}곳</p>${mine ? '<p>이미 가지고 있는 여행이에요. 받은 내용으로 바꾸면 내가 고친 일정은 사라져요.</p>' : '<p>내 여행으로 저장하면 마음대로 고칠 수 있어요. 보낸 사람의 일정은 바뀌지 않아요.</p>'}
+  const f = openDlg(t.title, `${cover(t.cover).replace('class="cover"', 'class="cover" style="width:100%;height:130px;border-radius:14px"')}<p>${fmt(t.start)} ~ ${fmt(t.end)} · 장소 ${t.places.length}곳</p>${mine ? '<p>이미 가지고 있는 여행이에요. 받은 내용으로 바꾸면 내가 고친 일정은 사라져요.</p>' : '<p>내 여행으로 저장하면 마음대로 고칠 수 있어요. 보낸 사람의 일정은 바뀌지 않아요. 로그인은 필요 없어요.</p>'}
+  ${url && inApp() ? `<div class="resend"><span>지금 ${inApp()} 안이에요. 나중에 다시 보려면 브라우저에서 저장하는 게 안전해요.</span><button type="button" class="out">${isAndroid() || inApp() === '카카오톡' ? '브라우저로 열기' : '링크 복사'}</button></div>` : ''}
   <div class="acts">${mine ? '<button type="button" class="sep">따로 저장</button>' : ''}<button class="main">${mine ? '받은 내용으로 바꾸기' : '내 여행으로 저장'}</button></div>`, () => {
     if (mine) {
       const before = clone(mine), ok = commit(() => Object.assign(mine, t, { checks: full ? t.checks : before.checks, expenses: money ? t.expenses : before.expenses, notes: notes ? t.notes : before.notes }));
       if (ok) { go(t.id); toast('받은 일정으로 바꿨어요.', () => { commit(() => { trips[trips.findIndex(x => x.id === t.id)] = before; }); render(); }); }
     } else { if (!t.checks.length && !full) t.checks = PACK.map(x => ({ id: uid(), t: x, done: false })); add(t); }
   });
+  const out = $('.out', f); if (out) out.onclick = () => openOutside(url);
   const sep = $('.sep', f); if (sep) sep.onclick = () => { t.id = uid(); t.title = (t.title + ' (받은 일정)').slice(0, 60); if (!full) t.checks = PACK.map(x => ({ id: uid(), t: x, done: false })); add(t); };
 }
 function download(name, data) {
@@ -722,6 +764,7 @@ const add = t => { if (commit(() => trips.unshift(t))) go(t.id); };
 /* ---------- 누르기 ---------- */
 const remove = (k, id, msg) => { closeDlg(); change(t => { t[k] = t[k].filter(x => x.id !== id); }, msg); };
 const ACT = {
+  outside: () => openOutside(), install, invite, noInstall: () => { setFlag('gallae.install', '1'); render(); toast('첫 화면에서 더 안 보여드릴게요.'); },
   motion: () => { try { localStorage.setItem('gallae.motion', calm.matches ? 'on' : 'off'); } catch { } setMotion(); render(); toast(calm.matches ? '움직임을 껐어요.' : '움직임을 켰어요. 위로 스크롤해 보세요.'); },
   area: v => { area = v; render(); }, guide: guideDlg, recs: () => overPlace(recsDlg), swap: v => swapDlg(+v), tour, image: imageAct,
   say: v => { const x = LANDS[land()].say[v]; showBig(x[0], x[1], x[2]); }, big2: v => { const p = trip.places.find(x => x.id === v); overPlace(() => showBig(p.name, p.loc)); },
