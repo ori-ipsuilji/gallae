@@ -245,3 +245,4 @@ textarea{min-height:78px;resize:vertical}
 .steps li{counter-increment:s;position:relative;padding-left:44px;min-height:32px}
 .steps li:before{content:counter(s);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;border:5px solid #d9432b;display:grid;place-items:center;font-weight:800;font-size:14px}
 @media(max-width:520px){dialog .resend{flex-direction:column;align-items:stretch}dialog .resend span{flex:none}}
+.wake{margin-left:auto;font:600 15px/1.5 "Pretendard Variable",sans-serif;background:#fff}

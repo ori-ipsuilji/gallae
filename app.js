@@ -211,7 +211,7 @@ function paint() {
 function renderHome() {
   const list = [...trips].sort((a, b) => { const pa = a.end < today(), pb = b.end < today(); return pa - pb || (pa ? b.start.localeCompare(a.start) : a.start.localeCompare(b.start)); });
   const g = GUIDES.filter(x => area === 'all' || x.cc === area);
-  app.innerHTML = `<main class="home"><header class="sky">${dayScene()}<div class="wrap"><div class="brand"><img src="icon.svg" alt="">갈래</div>
+  app.innerHTML = `<main class="home"><header class="sky">${dayScene()}<div class="wrap"><div class="brand"><img src="icon.svg" alt="">갈래${lessMotion.matches && calm.matches ? '<button class="wake" data-a="motion">움직임 켜기</button>' : ''}</div>
   <div class="hero"><div><h1>이번엔<br>어디로 갈래?</h1><p>가고 싶은 곳을 모아 날짜별로 놓으면 지도에 동선이 그려져요. 로그인은 필요 없어요.</p></div><button class="main" data-a="newTrip">${ico('plus')}새 여행</button></div></div></header><div class="wrap">${tipHtml()}
   ${list.length ? `<div class="trips">${list.map(t => `<a class="trip" href="#t=${t.id}">${cover(t.cover)}<div><h2>${esc(t.title)}</h2><p class="mute">${fmt(t.start)} ~ ${fmt(t.end)} · ${dday(t)}</p></div></a>`).join('')}</div>`
     : `<ol class="how${howSeen ? ' on' : ''}"><li><b>여행 만들기</b><span>날짜만 정하면 돼요. 아래 예시를 골라 시작해도 좋아요.</span></li><li><b>장소 담기</b><span>이름으로 찾거나 추천 장소에서 골라요. 날짜는 나중에 정해도 돼요.</span></li><li><b>순서 정하기</b><span>끌어서 옮기거나 가까운 순서로 한 번에 정리해요.</span></li><li><b>친구에게 보내기</b><span>링크나 이미지로 보내요. 친구도 로그인 없이 봐요.</span></li></ol>`}
@@ -765,7 +765,7 @@ const add = t => { if (commit(() => trips.unshift(t))) go(t.id); };
 const remove = (k, id, msg) => { closeDlg(); change(t => { t[k] = t[k].filter(x => x.id !== id); }, msg); };
 const ACT = {
   outside: () => openOutside(), install, invite, noInstall: () => { setFlag('gallae.install', '1'); render(); toast('첫 화면에서 더 안 보여드릴게요.'); },
-  motion: () => { try { localStorage.setItem('gallae.motion', calm.matches ? 'on' : 'off'); } catch { } setMotion(); render(); toast(calm.matches ? '움직임을 껐어요.' : '움직임을 켰어요. 위로 스크롤해 보세요.'); },
+  motion: () => { try { localStorage.setItem('gallae.motion', calm.matches ? 'on' : 'off'); } catch { } setMotion(); render(); if (!calm.matches) scrollTo(0, 0); toast(calm.matches ? '움직임을 껐어요.' : '움직임을 켰어요. 천천히 스크롤해 보세요.'); },
   area: v => { area = v; render(); }, guide: guideDlg, recs: () => overPlace(recsDlg), swap: v => swapDlg(+v), tour, image: imageAct,
   say: v => { const x = LANDS[land()].say[v]; showBig(x[0], x[1], x[2]); }, big2: v => { const p = trip.places.find(x => x.id === v); overPlace(() => showBig(p.name, p.loc)); },
   home: () => go(''), close: closeDlg, newTrip: () => tripDlg(), editTrip: () => tripDlg(trip), restore, share: shareDlg,
