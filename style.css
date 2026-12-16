@@ -23,12 +23,12 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.grow{flex:1}
 
 /* 홈 */
-.home{max-width:1080px;margin:auto;padding:28px 20px 80px}
+.wrap{max-width:1120px;margin:auto;padding-inline:20px;position:relative}
 .brand{font:400 30px/1 var(--disp);display:flex;align-items:center;gap:10px}
 .brand img{width:40px;height:40px}
-.hero{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap;margin:44px 0 30px}
+.hero{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap;margin:44px 0 0}
 .hero h1{font:400 clamp(38px,8vw,68px)/1.12 var(--disp)}
-.hero p{margin-top:12px;color:var(--mute);max-width:36em}
+.hero p{margin-top:12px;color:#34405e;max-width:36em}
 .trips{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px}
 .trip{display:block;background:var(--card);border-radius:20px;overflow:hidden;color:inherit;text-decoration:none;transition:transform .18s}
 .trip:hover{transform:translateY(-4px)}
@@ -40,7 +40,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .empty>div{padding:22px 24px 26px}
 .empty h2{font:400 25px/1.3 var(--disp)}
 .empty p{margin:6px 0 16px;color:var(--mute)}
-.foot{margin-top:38px;color:var(--mute);font-size:14px}
+.foot{color:#d5dcf2;font-size:14px}.foot a{color:#fff}
 
 /* 여행 화면 */
 .top{position:relative;color:#fff;overflow:hidden;background:var(--ink)}
@@ -156,15 +156,14 @@ textarea{min-height:78px;resize:vertical}
  .hint{right:auto}
  .fab{position:sticky;float:right;right:18px;bottom:18px;margin:0 18px 18px}
  .body{padding-bottom:24px}
- .tabs,.days{position:sticky;z-index:5}.tabs{top:0}.days{top:53px}
+ .tabs,.days{position:sticky;z-index:5}.tabs{top:0}.days{top:51px}
  #toast{bottom:28px}
 }
 @media(max-width:939px){
  .plan{display:flex;flex-direction:column}
  .side{display:contents}
- .top{order:0}.tabs{order:1;position:sticky;top:0;z-index:10}.days{order:2;position:sticky;top:53px;z-index:9}.mapbox{order:3}.body{order:4}
+ .top{order:0}.tabs{order:1;position:sticky;top:0;z-index:10}.days{order:2;position:sticky;top:51px;z-index:9}.mapbox{order:3}.body{order:4}
 }
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* 첫 안내, 예시 여행 */
 .how{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));counter-reset:h;margin-bottom:14px}
@@ -204,3 +203,35 @@ textarea{min-height:78px;resize:vertical}
 .tip h2{font:400 23px/1.3 var(--disp);margin:2px 0 4px}
 .tip .row{margin-top:14px}
 @media(max-width:520px){.how{grid-template-columns:1fr}.how li{padding:2px 0 22px 48px}.how li:before,.how li:last-child:before{left:13px;right:auto;width:6px;top:6px;height:100%}.how li:last-child:before{height:10px}.sgrid{grid-template-columns:1fr 1fr;gap:10px}.scard>span{padding:10px 12px 13px}}
+
+/* 스크롤 풍경 */
+.sky{position:relative;overflow:hidden;background:#c9eaf7;min-height:560px;padding-top:28px;margin-bottom:34px}
+.scene{position:absolute;inset:0;width:100%;height:100%}
+.scene g,.scene path,.scene circle{will-change:auto}
+.dusk{opacity:calc(var(--p,0)*1.25)}
+.sun{transform:translateY(calc(var(--p,0)*230px))}
+.cloud{transform:translateX(calc(var(--p,0)*-120px))}
+.far{transform:translateY(calc(var(--p,0)*70px))}
+.sky .mid{transform:translateY(calc(var(--p,0)*34px))}
+.train{transform:translateX(calc(var(--p,0)*1100px))}
+.roll{animation:roll 1.8s cubic-bezier(.16,.8,.3,1) both}
+@keyframes roll{from{transform:translateX(-1000px)}}
+.night{position:relative;overflow:hidden;background:#17203a;margin-top:64px;padding:34px 0 220px}
+.night .mid{transform:translateY(calc((1 - var(--q,1))*50px))}
+.moon{transform:translateY(calc((1 - var(--q,1))*110px))}
+.arrive{transform:translateX(calc((1 - var(--q,1))*-1100px))}
+.how li:before{transform-origin:0 0;transform:scale(0,1);transition:transform .45s linear}
+.how li:after{scale:.6;transition:scale .3s cubic-bezier(.3,1.6,.5,1)}
+.how.on li:before{transform:none}.how.on li:after{scale:1}
+.how li:nth-child(2):before,.how li:nth-child(2):after{transition-delay:.4s}.how li:nth-child(3):before,.how li:nth-child(3):after{transition-delay:.8s}.how li:nth-child(4):before,.how li:nth-child(4):after{transition-delay:1.2s}
+.scard .cover,.trip .cover{transition:scale .35s}
+.scard:hover .cover,.trip:hover .cover{scale:1.06}
+.scard,.trip{isolation:isolate}
+.top .cover{height:calc(100% + 60px);top:-30px;transform:translateY(calc(var(--t,0px)*.3))}
+.pin,.mk{transition:background .2s,color .2s,scale .2s}
+.stop.now .pin,.mk.now{background:var(--c);color:#fff}
+.stop.now .pin{scale:1.12}.mk.now{scale:1.35}
+.days button.now{box-shadow:inset 0 -4px var(--c)}
+@media(max-width:520px){.sky{min-height:530px}.how li:before{transform:scale(1,0)}.night{padding-bottom:170px}}
+.calm *{transition:none!important;animation:none!important}
+.calm .how li:before{transform:none}.calm .how li:after{scale:1}

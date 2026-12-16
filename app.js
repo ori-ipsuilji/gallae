@@ -114,6 +114,61 @@ function cover(k) {
   return `<svg class="cover" viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${s}</svg>`;
 }
 
+/* ---------- 스크롤 풍경. 움직임은 CSS 변수만 바꾸고 나머지는 style.css가 맡습니다 ---------- */
+const TRAIN = '<g fill="#fff"><path d="M0 14a14 14 0 0 1 14-14h92v46H0zM110 0h100v46H110zM214 0h74q34 4 44 46H214z"/></g><path fill="#d9432b" d="M0 32h106v7H0zM110 32h100v7H110zM214 32h113l3 7H214z"/><path fill="#17203a" d="M14 10h20v14H14zM42 10h20v14H42zM70 10h20v14H70zM122 10h20v14h-20zM150 10h20v14h-20zM178 10h20v14h-20zM226 10h20v14h-20zM254 10h20v14h-20zM284 10h10q14 3 20 14h-30z"/>';
+const dayScene = () => `<svg class="scene" viewBox="0 0 1600 700" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd9b0"/><stop offset="1" stop-color="#ff9f7d"/></linearGradient></defs>
+<path fill="#c9eaf7" d="M0 0h1600v700H0z"/><path class="dusk" fill="url(#dusk)" d="M0 0h1600v700H0z"/><circle class="sun" cx="985" cy="392" r="56" fill="#ffd84a"/>
+<g class="cloud" fill="#fff"><path d="M930 70a30 30 0 0 1 56-12 25 25 0 0 1 40 20 19 19 0 0 1-3 38H923a24 24 0 0 1 7-46zM1230 170a34 34 0 0 1 64-14 28 28 0 0 1 46 22 22 22 0 0 1-4 44h-114a27 27 0 0 1 8-52z"/></g>
+<g class="far"><path fill="#8fc0d6" d="M0 560l190-150 150 100 210-110 190 90 130-80 200 130 170-150 190 120 170-90v380H0z"/><path fill="#fff" d="M1240 390l-51 45 27 13 25-17 30 19 34-18z"/></g>
+<path class="mid" fill="#5fab92" d="M0 600q200-110 420-40t420-30 420 20 340-50v300H0z"/>
+<path fill="#2c7a62" d="M0 656q260-50 560-14t560-12 480-6v76H0z"/><path fill="#17594a" d="M96 650l22-70 22 70zM140 654l17-52 17 52zM1180 640l20-64 20 64zM1450 636l24-76 24 76z"/>
+<g fill="#e9eef4"><path d="M0 618h1600v14H0z"/><path d="M60 632h16v68H60zM220 632h16v68h-16zM380 632h16v68h-16zM540 632h16v68h-16zM700 632h16v68h-16zM860 632h16v68h-16zM1020 632h16v68h-16zM1180 632h16v68h-16zM1340 632h16v68h-16zM1500 632h16v68h-16z"/></g>
+<g transform="translate(560 572)"><g class="train"><g class="roll">${TRAIN}</g></g></g></svg>`;
+const nightScene = () => `<svg class="scene" viewBox="0 0 1600 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path stroke="#fff" stroke-width="5" stroke-linecap="round" d="M900 44h.1M960 130h.1M1070 90h.1M1260 60h.1M1400 130h.1M1520 70h.1"/><path class="moon" fill="#ffd84a" d="M1150 60a46 46 0 1 0 36 76 52 52 0 0 1-36-76z"/>
+<path class="mid" fill="#2b3a70" d="M0 300h90v-60h80v40h70v-90h70v70h110v-50h80v70h90v-110h60v80h110v-40h90v60h80v-90h70v70h120v-50h90v60h90v-80h80v60h120v-40h100v260H0z"/>
+<path fill="#101736" d="M0 340h130v-50h70v60h120v-80h60v70h140v-40h90v50h70V230l14-60 14 60v110h150v-60h80v50h130v-70h70v80h120v-50h90v60h110v-80h60v60h82v170H0z"/><path stroke="#ffd84a" stroke-width="8" stroke-dasharray="8 16" d="M150 306v60M340 290v60M560 320v40M900 300v50M1130 280v70M1370 310v50M1500 290v60"/>
+<path fill="#4a5a94" d="M0 372h1600v10H0z"/><g transform="translate(620 326)"><g class="arrive">${TRAIN}</g></g></svg>`;
+/* 기기에서 움직임을 줄이라고 했으면 멈추고, 이 앱에서 직접 고른 값이 있으면 그걸 따릅니다 */
+const lessMotion = matchMedia('(prefers-reduced-motion:reduce)'), calm = { matches: false };
+function setMotion() {
+  let v = null; try { v = localStorage.getItem('gallae.motion'); } catch { }
+  calm.matches = v ? v === 'off' : lessMotion.matches; document.documentElement.classList.toggle('calm', calm.matches);
+  if (calm.matches) { $('.sky')?.removeAttribute('style'); $('.night')?.removeAttribute('style'); $('.top')?.style.removeProperty('--t'); }
+}
+lessMotion.addEventListener('change', setMotion); setMotion();
+let howSeen = false, queued = false, nowId = '';
+const clamp = v => Math.min(1, Math.max(0, v));
+function onScroll() { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; scene(); }); } }
+function scene() {
+  const sky = $('.sky'), night = $('.night');
+  if (sky && !calm.matches) {
+    sky.style.setProperty('--p', clamp(scrollY / sky.offsetHeight).toFixed(3));
+    night.style.setProperty('--q', clamp((innerHeight - night.getBoundingClientRect().top) / night.offsetHeight).toFixed(3));
+  }
+  if ($('.plan')) follow();
+}
+/* 스크롤 위치에 있는 장소를 일정, 날짜 버튼, 지도에서 함께 짚어줍니다 */
+function follow() {
+  const side = $('.side'), wide = innerWidth >= 940, box = wide ? side : document.scrollingElement;
+  if (!calm.matches) $('.top').style.setProperty('--t', Math.min(box.scrollTop, 220) + 'px');
+  const stops = tab === 'plan' ? [...document.querySelectorAll('.line .stop')] : [], max = box.scrollHeight - box.clientHeight;
+  let best = null;
+  if (stops.length && box.scrollTop > 8) {
+    const y = 130 + (innerHeight - 180) * clamp(box.scrollTop / Math.max(1, max)); let gap = Infinity;
+    stops.forEach(el => { const r = el.getBoundingClientRect(), g = Math.abs(r.top + r.height / 2 - y); if (g < gap) { gap = g; best = el; } });
+  }
+  const id = best?.dataset.id || '';
+  if (id === nowId && (!best || best.classList.contains('now'))) return;
+  nowId = id;
+  document.querySelectorAll('.stop.now').forEach(e => e.classList.remove('now')); best?.classList.add('now');
+  const d = best ? best.parentElement.dataset.day : '';
+  document.querySelectorAll('.days button').forEach(b => b.classList.toggle('now', day === 'all' && b.dataset.v === d));
+  const chip = $('.days button.now'), bar = $('.days'); if (chip) bar.scrollTo({ left: chip.offsetLeft - bar.clientWidth / 2 + chip.offsetWidth / 2, behavior: calm.matches ? 'auto' : 'smooth' });
+  marks.forEach((m, k) => { m.getElement()?.firstElementChild?.classList.toggle('now', k === id); m.setZIndexOffset(k === id ? 1000 : 0); });
+}
+const marks = new Map();
+document.addEventListener('scroll', onScroll, { capture: true, passive: true });
+
 /* ---------- 화면 ---------- */
 let area = 'all', trip = null, tab = 'plan', day = 'all', map = null, layer = null, picking = false, bigMap = false, sorts = [], fitKey = '';
 const app = $('#app');
@@ -150,17 +205,21 @@ function paint() {
   $('.hint').innerHTML = '지도에서 추가할 곳을 눌러주세요<button data-a="pickOff">취소</button>';
   ({ plan: renderPlan, money: renderMoney, ready: renderReady })[tab]();
   if (!$('.mapbox').hidden) drawMap();
+  onScroll();
 }
 function renderHome() {
   const list = [...trips].sort((a, b) => { const pa = a.end < today(), pb = b.end < today(); return pa - pb || (pa ? b.start.localeCompare(a.start) : a.start.localeCompare(b.start)); });
   const g = GUIDES.filter(x => area === 'all' || x.cc === area);
-  app.innerHTML = `<main class="home"><div class="brand"><img src="icon.svg" alt="">갈래</div>
-  <div class="hero"><div><h1>이번엔<br>어디로 갈래?</h1><p>가고 싶은 곳을 모아 날짜별로 놓으면 지도에 동선이 그려져요. 로그인은 필요 없어요.</p></div><button class="main" data-a="newTrip">${ico('plus')}새 여행</button></div>
+  app.innerHTML = `<main class="home"><header class="sky">${dayScene()}<div class="wrap"><div class="brand"><img src="icon.svg" alt="">갈래</div>
+  <div class="hero"><div><h1>이번엔<br>어디로 갈래?</h1><p>가고 싶은 곳을 모아 날짜별로 놓으면 지도에 동선이 그려져요. 로그인은 필요 없어요.</p></div><button class="main" data-a="newTrip">${ico('plus')}새 여행</button></div></div></header><div class="wrap">
   ${list.length ? `<div class="trips">${list.map(t => `<a class="trip" href="#t=${t.id}">${cover(t.cover)}<div><h2>${esc(t.title)}</h2><p class="mute">${fmt(t.start)} ~ ${fmt(t.end)} · ${dday(t)}</p></div></a>`).join('')}</div>`
-    : `<ol class="how"><li><b>여행 만들기</b><span>날짜만 정하면 돼요. 아래 예시를 골라 시작해도 좋아요.</span></li><li><b>장소 담기</b><span>이름으로 찾거나 추천 장소에서 골라요. 날짜는 나중에 정해도 돼요.</span></li><li><b>순서 정하기</b><span>끌어서 옮기거나 가까운 순서로 한 번에 정리해요.</span></li><li><b>친구에게 보내기</b><span>링크나 이미지로 보내요. 친구도 로그인 없이 봐요.</span></li></ol>`}
+    : `<ol class="how${howSeen ? ' on' : ''}"><li><b>여행 만들기</b><span>날짜만 정하면 돼요. 아래 예시를 골라 시작해도 좋아요.</span></li><li><b>장소 담기</b><span>이름으로 찾거나 추천 장소에서 골라요. 날짜는 나중에 정해도 돼요.</span></li><li><b>순서 정하기</b><span>끌어서 옮기거나 가까운 순서로 한 번에 정리해요.</span></li><li><b>친구에게 보내기</b><span>링크나 이미지로 보내요. 친구도 로그인 없이 봐요.</span></li></ol>`}
   <section class="samples"><div class="sh"><h2>이런 여행은 어때요?</h2><div class="seg">${[['all', '전체'], ...Object.entries(LANDS).map(([k, l]) => [k, l.name])].map(([k, n]) => `<button data-a="area" data-v="${k}" aria-pressed="${area === k}">${n}</button>`).join('')}</div></div>
   <div class="sgrid">${g.map(x => `<button class="scard" data-a="guide" data-v="${x.id}">${cover(x.cover)}<span><b>${x.name}</b><small>${x.area} · ${x.days - 1}박 ${x.days}일</small><small>${x.sum}</small></span></button>`).join('')}</div></section>
-  <div class="foot"><p>여행은 지금 쓰는 이 브라우저에만 저장돼요. 방문 기록과 사이트 데이터를 지우면 함께 사라지니 가끔 백업해 두세요.</p><p style="margin-top:6px">지도·검색 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · 날씨 <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · 환율 <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a></p><div class="row" style="margin-top:8px">${list.length ? '<button data-a="backup">전체 백업</button>' : ''}<button data-a="restore">백업 파일 불러오기</button></div></div></main>`;
+  </div><footer class="night">${nightScene()}<div class="foot wrap"><p>여행은 지금 쓰는 이 브라우저에만 저장돼요. 방문 기록과 사이트 데이터를 지우면 함께 사라지니 가끔 백업해 두세요.</p><p style="margin-top:6px">지도·검색 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · 날씨 <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · 환율 <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a></p><div class="row" style="margin-top:8px">${list.length ? '<button data-a="backup">전체 백업</button>' : ''}<button data-a="restore">백업 파일 불러오기</button><button data-a="motion">${calm.matches ? '움직임 켜기' : '움직임 끄기'}</button></div></div></footer></main>`;
+  const how = $('.how');
+  if (how && !howSeen) { if (!('IntersectionObserver' in window)) { howSeen = true; how.classList.add('on'); } else new IntersectionObserver((e, io) => { if (e.some(x => x.isIntersecting)) { howSeen = true; how.classList.add('on'); io.disconnect(); } }, { threshold: .35 }).observe(how); }
+  onScroll();
 }
 
 /* ---------- 일정 ---------- */
@@ -233,7 +292,7 @@ function drawMap() {
     layer = L.layerGroup().addTo(map); fitKey = '';
     map.on('click', e => { if (picking) { resumePick({ lat: +e.latlng.lat.toFixed(6), lon: +e.latlng.wrap().lng.toFixed(6), addr: '', loc: '' }); } });
   }
-  map.invalidateSize(); layer.clearLayers();
+  map.invalidateSize(); layer.clearLayers(); marks.clear(); nowId = '';
   map.getContainer().style.cursor = picking ? 'crosshair' : '';
   const pts = [], shown = [...(day === 'all' ? Array.from({ length: nDays(trip) }, (_, i) => i) : [day]), -1];
   for (const d of shown) {
@@ -243,7 +302,7 @@ function drawMap() {
       const ll = [p.lat, p.lon], z = d < 0 ? 18 : 30; line.push(ll);
       if (d >= 0 || day === 'all') pts.push(ll);
       const el = document.createElement('div'); el.innerHTML = `<b>${esc(p.name)}</b><br>${d < 0 ? '찜한 곳' : `${d + 1}일차 ${i + 1}번째`}`;
-      L.marker(ll, { icon: L.divIcon({ className: '', iconSize: [z, z], html: `<div class="mk" style="--c:${color(d)};width:${z}px;height:${z}px">${d < 0 ? '' : i + 1}</div>` }), alt: p.name, keyboard: true }).bindPopup(el).addTo(layer);
+      const mk = L.marker(ll, { icon: L.divIcon({ className: '', iconSize: [z, z], html: `<div class="mk" style="--c:${color(d)};width:${z}px;height:${z}px">${d < 0 ? '' : i + 1}</div>` }), alt: p.name, keyboard: true }).bindPopup(el).addTo(layer); marks.set(p.id, mk);
     });
     if (d >= 0 && line.length > 1) L.polyline(line, { color: color(d), weight: 5, opacity: .85 }).addTo(layer);
   }
@@ -663,6 +722,7 @@ const add = t => { if (commit(() => trips.unshift(t))) go(t.id); };
 /* ---------- 누르기 ---------- */
 const remove = (k, id, msg) => { closeDlg(); change(t => { t[k] = t[k].filter(x => x.id !== id); }, msg); };
 const ACT = {
+  motion: () => { try { localStorage.setItem('gallae.motion', calm.matches ? 'on' : 'off'); } catch { } setMotion(); render(); toast(calm.matches ? '움직임을 껐어요.' : '움직임을 켰어요. 위로 스크롤해 보세요.'); },
   area: v => { area = v; render(); }, guide: guideDlg, recs: () => overPlace(recsDlg), swap: v => swapDlg(+v), tour, image: imageAct,
   say: v => { const x = LANDS[land()].say[v]; showBig(x[0], x[1], x[2]); }, big2: v => { const p = trip.places.find(x => x.id === v); overPlace(() => showBig(p.name, p.loc)); },
   home: () => go(''), close: closeDlg, newTrip: () => tripDlg(), editTrip: () => tripDlg(trip), restore, share: shareDlg,
