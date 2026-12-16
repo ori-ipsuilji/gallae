@@ -15,3 +15,5 @@
 Nominatim은 전체 사용자를 합쳐 초당 1회까지만 쓸 수 있고 자동완성 검색은 금지됩니다. 그래서 검색 버튼을 눌렀을 때만 찾습니다. 소규모로만 사용하고, 이용자가 늘면 다른 검색 서비스로 바꿔야 합니다.
 
 라이브러리: Leaflet, SortableJS, lz-string (`vendor/`에 라이선스 포함)
+
+예시 여행(`guides.js`)의 장소 위치는 OpenStreetMap 데이터이며 [ODbL](https://opendatacommons.org/licenses/odbl/)을 따릅니다.
