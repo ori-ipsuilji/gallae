@@ -178,9 +178,9 @@ textarea{min-height:78px;resize:vertical}
 .seg{display:flex;gap:6px}
 .seg button[aria-pressed=true]{background:var(--ink);color:#fff}
 .sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:14px}
-.scard{display:block;padding:0;background:var(--card);border-radius:18px;overflow:hidden;text-align:left;white-space:normal;font-weight:400}
+.scard{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:0;background:var(--card);border-radius:18px;overflow:hidden;text-align:left;white-space:normal;font-weight:400}
 .scard:hover{background:#fff;outline:3px solid var(--sun)}
-.scard .cover{width:100%;height:104px;display:block}
+.scard .cover{width:100%;height:104px;display:block;flex:none}
 .scard>span{display:block;padding:12px 15px 15px}
 .scard b{font:400 20px/1.3 var(--disp);display:block}
 .scard small{display:block;color:var(--mute);font-size:14px;line-height:1.45}
@@ -358,3 +358,9 @@ dialog[open]{animation:sheet .32s cubic-bezier(.2,1.25,.4,1)}@keyframes sheet{fr
 .finding{text-align:center;padding:46px 0;color:var(--mute);overflow:hidden}.finding svg{width:150px;height:21px;margin-bottom:12px;filter:drop-shadow(0 0 1px #17203a80);animation:pass 1.8s linear infinite}@keyframes pass{from{transform:translateX(-330px)}to{transform:translateX(330px)}}
 .other summary{cursor:pointer;font-weight:600;padding:8px 0}.f .hintq.got{color:#0a6b4c;font-weight:650;animation:up .35s ease-out}
 dialog form,dialog .in{grid-template-columns:minmax(0,1fr)}
+
+/* 자동 배치, 현지 시각과 환율 */
+.auto{width:100%;margin:2px 0 12px}
+.gdays mark{background:#fff0b3;color:inherit;border-radius:5px;padding:1px 4px}.left:empty{display:none}.left b{color:var(--ink)}
+.clock{margin-bottom:14px}.clock b{font-size:19px}
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:10px}.calc label:last-child{grid-column:1/-1}.fxnote{margin-top:8px}

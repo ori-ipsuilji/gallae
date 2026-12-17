@@ -121,29 +121,29 @@ const REGIONS = [
   ["시애틀", "", 47.610, -122.340, "Seattle/Downtown"],
   ["밴쿠버", "", 49.283, -123.119, "Vancouver/City Centre"],
   ["토론토", "", 43.647, -79.386, "Toronto/Downtown"],
-  ["파리", "", 48.863, 2.339, "Paris/1st arrondissement;Paris/7th arrondissement;Paris/4th arrondissement;Paris/18th arrondissement"],
-  ["니스", "", 43.699, 7.272, "Nice"],
-  ["런던", "", 51.508, -0.127, "London/Westminster;London/South Bank;London/Covent Garden;London/Soho"],
-  ["에든버러", "", 55.951, -3.191, "Edinburgh/Old Town;Edinburgh/New Town"],
-  ["바르셀로나", "", 41.387, 2.169, "Barcelona/Ciutat Vella;Barcelona/Eixample;Barcelona/Gràcia"],
-  ["마드리드", "", 40.424, -3.688, "Madrid/Centro;Madrid/Retiro-Paseo del Arte;Madrid/Salamanca"],
-  ["세비야", "", 37.388, -5.991, "Seville"],
-  ["그라나다", "", 37.177, -3.597, "Granada (Spain)"],
+  ["파리", "fr", 48.863, 2.339, "Paris/1st arrondissement;Paris/7th arrondissement;Paris/4th arrondissement;Paris/18th arrondissement"],
+  ["니스", "fr", 43.699, 7.272, "Nice"],
+  ["런던", "gb", 51.508, -0.127, "London/Westminster;London/South Bank;London/Covent Garden;London/Soho"],
+  ["에든버러", "gb", 55.951, -3.191, "Edinburgh/Old Town;Edinburgh/New Town"],
+  ["바르셀로나", "es", 41.387, 2.169, "Barcelona/Ciutat Vella;Barcelona/Eixample;Barcelona/Gràcia"],
+  ["마드리드", "es", 40.424, -3.688, "Madrid/Centro;Madrid/Retiro-Paseo del Arte;Madrid/Salamanca"],
+  ["세비야", "es", 37.388, -5.991, "Seville"],
+  ["그라나다", "es", 37.177, -3.597, "Granada (Spain)"],
   ["리스본", "", 38.714, -9.136, "Lisbon/Baixa;Lisbon/Alfama;Lisbon"],
   ["포르투", "", 41.148, -8.614, "Porto"],
-  ["로마", "", 41.898, 12.477, "Rome/Colosseo;Rome/Old Rome;Rome/Vatican"],
-  ["피렌체", "", 43.772, 11.255, "Florence"],
-  ["베네치아,베니스", "", 45.435, 12.335, "Venice/San Marco;Venice/Cannaregio;Venice/Dorsoduro;Venice/Castello;Venice/San Polo"],
-  ["밀라노", "", 45.468, 9.193, "Milan/Centro Storico;Milan/South;Milan/North"],
-  ["나폴리", "", 40.847, 14.251, "Naples"],
-  ["프라하", "", 50.088, 14.406, "Prague/Old Town;Prague/Castle and Lesser Town;Prague/Castle;Prague/Lesser Town;Prague"],
-  ["비엔나", "", 48.208, 16.370, "Vienna/Innere Stadt"],
-  ["잘츠부르크", "", 47.800, 13.045, "Salzburg"],
-  ["할슈타트", "", 47.562, 13.649, "Hallstatt"],
+  ["로마", "it", 41.898, 12.477, "Rome/Colosseo;Rome/Old Rome;Rome/Vatican"],
+  ["피렌체", "it", 43.772, 11.255, "Florence"],
+  ["베네치아,베니스", "it", 45.435, 12.335, "Venice/San Marco;Venice/Cannaregio;Venice/Dorsoduro;Venice/Castello;Venice/San Polo"],
+  ["밀라노", "it", 45.468, 9.193, "Milan/Centro Storico;Milan/South;Milan/North"],
+  ["나폴리", "it", 40.847, 14.251, "Naples"],
+  ["프라하", "cz", 50.088, 14.406, "Prague/Old Town;Prague/Castle and Lesser Town;Prague/Castle;Prague/Lesser Town;Prague"],
+  ["비엔나", "at", 48.208, 16.370, "Vienna/Innere Stadt"],
+  ["잘츠부르크", "at", 47.800, 13.045, "Salzburg"],
+  ["할슈타트", "at", 47.562, 13.649, "Hallstatt"],
   ["부다페스트", "", 47.501, 19.034, "Budapest/Castle Hill;Budapest"],
-  ["인터라켄", "", 46.686, 7.855, "Interlaken"],
-  ["취리히", "", 47.373, 8.541, "Zurich"],
-  ["루체른", "", 47.051, 8.309, "Lucerne"],
+  ["인터라켄,스위스,융프라우", "ch", 46.686, 7.855, "Interlaken"],
+  ["취리히", "ch", 47.373, 8.541, "Zurich"],
+  ["루체른", "ch", 47.051, 8.309, "Lucerne"],
   ["뮌헨", "", 48.138, 11.570, "Munich/Altstadt;Munich/Maxvorstadt;Munich/Ludwigsvorstadt-Isarvorstadt"],
   ["베를린", "", 52.519, 13.391, "Berlin/Mitte"],
   ["프랑크푸르트", "", 50.110, 8.676, "Frankfurt/Altstadt;Frankfurt/Innenstadt;Frankfurt/Süd"],
@@ -261,12 +261,13 @@ function recsDlg(fresh) {
   const to = day === 'all' || tab !== 'plan' ? -1 : day;
   const f = openDlg('추천 장소', `<p class="small mute">${to < 0 ? '마음에 드는 곳을 담으면 찜한 곳에 모여요.' : `담으면 ${to + 1}일차에 들어가요.`}</p><div class="chips kinds" role="group" aria-label="종류"></div><div class="spots" aria-live="polite"></div><p class="err" role="alert"></p>
   <details class="other"><summary>다른 지역 보기</summary><div class="row" style="flex-wrap:nowrap"><input name="where" placeholder="예: 속초, 다낭" aria-label="지역 이름" autocomplete="off"><button type="button" class="goto">보기</button></div></details>
-  <p class="small mute">운영 시간과 휴무일은 가기 전에 지도에서 확인하세요. 자료 <a class="src" href="https://en.wikivoyage.org/" target="_blank" rel="noopener">Wikivoyage</a> (CC BY-SA), OpenStreetMap</p><div class="acts"><button type="button" class="main" data-a="close">다 골랐어요</button></div>`);
+  <p class="small mute">운영 시간과 휴무일은 가기 전에 지도에서 확인하세요. 자료 <a class="src" href="https://en.wikivoyage.org/" target="_blank" rel="noopener">Wikivoyage</a> (CC BY-SA), OpenStreetMap</p><div class="acts"><button type="button" class="sun share-out" data-a="arrange" hidden>담은 곳 날짜에 나누기</button><button type="button" class="main" data-a="close">다 골랐어요</button></div>`);
   const box = $('.spots', f), bar = $('.kinds', f), err = $('.err', f), gone = new Map(), asked = new Set(); let region = null, all = [], kind = 'all', room = 12, turn = 0;
   afterClose = () => { if (gone.size) toast(`추천 장소 ${gone.size}곳을 뺐어요.`, () => { commit(() => gone.forEach(([x, i]) => trip.places.splice(i, 0, x))); render(); }); else if (fresh) setTimeout(firstTour, 300); };
   const same = p => trip.places.find(x => x.name === p.name || (p.loc && x.loc === p.loc));
   const pick = () => { if (kind !== 'all') return all.filter(p => p.cat === kind); const by = Object.keys(TYPES).slice(1).map(k => all.filter(p => p.cat === k)), out = []; for (let i = 0; out.length < all.length && i < 400; i++) by.forEach(b => { if (b[i]) out.push(b[i]); }); return out; };
   const draw = () => {
+    $('.share-out', f).hidden = !canArrange();
     const n = k => k === 'all' ? all.length : all.filter(p => p.cat === k).length, list = pick(), few = kind !== 'all' && !asked.has(kind) && region;
     bar.innerHTML = Object.entries(TYPES).map(([k, v]) => `<button type="button" data-k="${k}" aria-pressed="${k === kind}">${v}${n(k) ? `<small class="num">${n(k)}</small>` : ''}</button>`).join('');
     box.innerHTML = (list.length ? `<ul class="list recs">${list.slice(0, room).map(p => { const h = same(p); return `<li>${ico(p.cat)}<span class="grow"><b>${esc(p.name)}</b><small>${[h ? (h.day < 0 ? '찜한 곳에 있음' : h.day + 1 + '일차에 있음') : '', esc(p.memo || p.note)].filter(Boolean).join(' · ') || CATS[p.cat]}</small><a class="peek" target="_blank" rel="noopener" href="${esc(lookUp(p))}">사진과 후기</a></span><button type="button" class="${h ? '' : 'sun'}" data-i="${all.indexOf(p)}" aria-label="${esc(p.name)} ${h ? '빼기' : '담기'}">${h ? '빼기' : '담기'}</button></li>`; }).join('')}</ul>` : region ? `<p class="mute none">${kind === 'all' ? '이 지역은 안내서에 자료가 없어요. 위에서 종류를 고르면 지도에서 찾아드려요.' : '아직 찾은 곳이 없어요.'}</p>` : '')

@@ -19,4 +19,4 @@ Nominatim은 전체 사용자를 합쳐 초당 1회까지만 쓸 수 있고 자�
 예시 여행(`guides.js`)의 장소 위치는 OpenStreetMap 데이터이며 [ODbL](https://opendatacommons.org/licenses/odbl/)을 따릅니다.
 
 ## 파일
-- `app.js` 화면과 저장, `today.js` 여행 당일 화면, `show.js` 움직이는 풍경과 효과, `guides.js` 예시 여행, `spots.js` 지역별 추천 장소 (자료: Wikivoyage CC BY-SA, Wikidata, OpenStreetMap)
+- `app.js` 화면과 저장, `today.js` 여행 당일 화면, `plan.js` 날짜 자동 배치와 현지 시각·환율, `show.js` 움직이는 풍경과 효과, `guides.js` 예시 여행, `spots.js` 지역별 추천 장소 (자료: Wikivoyage CC BY-SA, Wikidata, OpenStreetMap)
