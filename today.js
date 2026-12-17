@@ -16,7 +16,7 @@ function eta(p) {
   if (liveDay(trip) < 0) return `${p.time} 예정`;
   return `${p.time} 예정 · ` + (Math.abs(d) < 5 ? '지금이에요' : d > 0 ? `${span(d)} 남았어요` : `${span(-d)} 지났어요`);
 }
-const wayTo = p => land() === 'cn'
+const wayTo = p => inKorea(p) ? `https://map.kakao.com/link/to/${encodeURIComponent((p.loc || p.name).replace(/,/g, ' '))},${p.lat},${p.lon}` : land() === 'cn'
   ? `https://uri.amap.com/navigation?to=${p.lon},${p.lat},${encodeURIComponent(p.loc || p.name)}&coordinate=wgs84&callnative=1`
   : `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}`;
 

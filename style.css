@@ -351,3 +351,10 @@ dialog[open]{animation:sheet .32s cubic-bezier(.2,1.25,.4,1)}@keyframes sheet{fr
 .steps li:before{content:counter(s);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;border:5px solid #d9432b;display:grid;place-items:center;font-weight:800;font-size:14px}
 @media(max-width:520px){dialog .resend{flex-direction:column;align-items:stretch}dialog .resend span{flex:none}}
 .wake{margin-left:auto;font:600 15px/1.5 "Pretendard Variable",sans-serif;background:#fff}
+
+/* 추천 장소 */
+.kinds{gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:2px 20px}.kinds button{flex:none;min-height:40px;padding:6px 13px;font-size:15px}.kinds button[aria-pressed=true]{background:var(--ink);color:#fff}.kinds small{font-weight:500;opacity:.75}
+.spots{min-height:200px}.spots .recs li{align-items:center}.spots .recs>li>svg{color:var(--ink)}.spots .row{margin-top:8px}.peek{font-size:14px;color:#1f55b5;display:inline-block;padding:3px 0}.none{padding:24px 0}
+.finding{text-align:center;padding:46px 0;color:var(--mute);overflow:hidden}.finding svg{width:150px;height:21px;margin-bottom:12px;filter:drop-shadow(0 0 1px #17203a80);animation:pass 1.8s linear infinite}@keyframes pass{from{transform:translateX(-330px)}to{transform:translateX(330px)}}
+.other summary{cursor:pointer;font-weight:600;padding:8px 0}.f .hintq.got{color:#0a6b4c;font-weight:650;animation:up .35s ease-out}
+dialog form,dialog .in{grid-template-columns:minmax(0,1fr)}

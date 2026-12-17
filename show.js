@@ -43,16 +43,23 @@ lessMotion.addEventListener('change', setMotion);
 /* ---------- 스크롤 ---------- */
 let queued = false, nowId = '';
 const clamp = v => Math.min(1, Math.max(0, v));
-function onScroll() { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; scene(); }); } }
+function onScroll() { if (!queued) { queued = true; requestAnimationFrame(frame); } }
+/* 휠은 한 칸씩 건너뛰므로, 풍경과 기차는 목표 위치까지 조금씩 따라가며 그 사이를 채웁니다 */
+const glide = new Map(); let frameAt = 0, dt = .016;
+function frame(t) { queued = false; dt = Math.min(.05, Math.max(.001, (t - frameAt) / 1000)); if (dt === .05) dt = .016; frameAt = t; scene(); }
+function ease(key, to, near, tau = .13) {
+  const from = glide.get(key); if (from === undefined || calm.matches) { glide.set(key, to); return to; }
+  const v = Math.abs(to - from) < near ? to : from + (to - from) * (1 - Math.exp(-dt / tau)); glide.set(key, v); if (v !== to) onScroll(); return v;
+}
 const set = (el, k, v) => { if (el.style.getPropertyValue(k) !== v) el.style.setProperty(k, v); };
 function scene() {
   const sky = $('.sky'), night = $('.night');
   if (sky && !calm.matches) {
-    const stage = $('.stage'), room = sky.offsetHeight - stage.offsetHeight, p = clamp(scrollY / (room > 20 ? room : sky.offsetHeight * .8)), nr = night.getBoundingClientRect();
+    const stage = $('.stage'), room = sky.offsetHeight - stage.offsetHeight, p = ease('p', clamp(scrollY / (room > 20 ? room : sky.offsetHeight * .8)), .0004), nr = night.getBoundingClientRect();
     /* 색은 움직임보다 성기게 바꿔서 느린 휴대폰의 부담을 줄입니다 */
-    set(sky, '--p', p.toFixed(3)); set(sky, '--d', (Math.round(clamp((p - .08) / .42) * 25) / 25).toFixed(2)); set(sky, '--n', (Math.round(clamp((p - .52) / .4) * 25) / 25).toFixed(2));
+    set(sky, '--p', p.toFixed(4)); set(sky, '--d', (Math.round(clamp((p - .08) / .42) * 60) / 60).toFixed(3)); set(sky, '--n', (Math.round(clamp((p - .52) / .4) * 60) / 60).toFixed(3));
     stage.classList.toggle('evening', p > .66);
-    set(night, '--q', clamp((innerHeight - nr.top) / nr.height).toFixed(3));
+    set(night, '--q', ease('q', clamp((innerHeight - nr.top) / nr.height), .0004).toFixed(4));
   }
   if ($('.plan')) follow();
 }
@@ -65,7 +72,7 @@ function follow() {
   const stops = tab === 'plan' ? [...document.querySelectorAll('.line .stop')] : [], max = box.scrollHeight - box.clientHeight;
   let best = null, y = 0; const mid = el => { const r = el.getBoundingClientRect(); return r.top + r.height / 2; };
   if (stops.length && box.scrollTop > 8) {
-    y = 130 + (innerHeight - 180) * clamp(box.scrollTop / Math.max(1, max)); let gap = Infinity;
+    y = 130 + (innerHeight - 180) * clamp(ease('list', box.scrollTop, .4, .09) / Math.max(1, max)); let gap = Infinity;
     stops.forEach(el => { const g = Math.abs(mid(el) - y); if (g < gap) { gap = g; best = el; } });
   }
   ride(best, y, mid);
@@ -81,12 +88,13 @@ function follow() {
 function ride(best, y, mid) {
   const row = best && !calm.matches ? [...best.parentElement.children].filter(e => e.classList.contains('stop')) : [];
   if (row.length < 2) { $('.tok')?.remove(); if (tab === 'plan') mapTrain?.remove(); return; }
-  const c = row.map(mid), at = Math.min(c.at(-1), Math.max(c[0], y)), sec = best.closest('.day');
+  const c = row.map(mid), sec = best.closest('.day'), top = sec.getBoundingClientRect().top, goal = Math.min(c.at(-1), Math.max(c[0], y)) - top;
+  if (ride.sec !== sec) { ride.sec = sec; glide.set('tok', goal); } const at = ease('tok', goal, .3) + top;
   let i = 0; while (i < c.length - 2 && at >= c[i + 1]) i++;
   const f = clamp((at - c[i]) / Math.max(1, c[i + 1] - c[i]));
   let tok = $('.tok'); if (!tok) { tok = document.createElement('i'); tok.className = 'tok'; tok.innerHTML = FRONT; }
   if (tok.parentElement !== sec) sec.append(tok);
-  tok.style.transform = `translateY(${(at - sec.getBoundingClientRect().top).toFixed(1)}px)`;
+  tok.style.transform = `translateY(${(at - top).toFixed(1)}px)`;
   const a = marks.get(row[i].dataset.id)?.getLatLng(), b = marks.get(row[i + 1].dataset.id)?.getLatLng();
   if (a && b && map) putTrain([a.lat + (b.lat - a.lat) * f, a.lng + (b.lng - a.lng) * f]); else mapTrain?.remove();
 }
@@ -95,6 +103,22 @@ function putTrain(ll) {
   mapTrain.setLatLng(ll); if (!map.hasLayer(mapTrain)) mapTrain.addTo(map);
 }
 document.addEventListener('scroll', onScroll, { capture: true, passive: true });
+
+/* 윈도우에서 애니메이션을 끄면 브라우저의 부드러운 휠도 꺼집니다. 갈래에서 움직임을 켠 사람에게만 휠을 이어줍니다 */
+let wheelTo = null, wheelAt = 0, wheelBox = null;
+document.addEventListener('wheel', e => {
+  const page = document.scrollingElement, box = $('.plan') && innerWidth >= 940 ? e.target.closest?.('.side') : page;
+  if (!lessMotion.matches || calm.matches || !box || !e.cancelable || e.ctrlKey || e.shiftKey || e.defaultPrevented || $('#dlg').open || Math.abs(e.deltaY) < 50 || e.target.closest?.('.mapbox,.tour,input,textarea,select')) { wheelTo = null; return; }
+  e.preventDefault(); const run = wheelTo !== null && wheelBox === box; wheelBox = box;
+  wheelTo = Math.min(box.scrollHeight - box.clientHeight, Math.max(0, (run ? wheelTo : box.scrollTop) + e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? innerHeight : 1)));
+  if (run) return; wheelAt = performance.now(); let y = box.scrollTop; const me = {}; wheelBox.ride = me;
+  requestAnimationFrame(function step(t) {
+    if (wheelTo === null || wheelBox !== box || box.ride !== me) return; const d = Math.min(.05, Math.max(0, (t - wheelAt) / 1000)); wheelAt = t;
+    if (Math.abs(box.scrollTop - y) > 3) { wheelTo = null; return; } // 스크롤 막대나 키보드로 움직이면 양보합니다
+    y += (wheelTo - y) * (1 - Math.exp(-d / .09)); if (Math.abs(wheelTo - y) < .6) y = wheelTo;
+    box.scrollTop = y; if (y === wheelTo) wheelTo = null; else requestAnimationFrame(step);
+  });
+}, { passive: false });
 
 /* ---------- 화면에 들어온 것만 움직입니다 ---------- */
 const shown = new Set();

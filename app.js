@@ -3,13 +3,14 @@ var LANDS = window.LANDS || {}, GUIDES = window.GUIDES || [];
 /* 갈래: 서버 없는 여행 일정표. 여행은 이 브라우저(localStorage)에만 저장됩니다. */
 const KEY = 'gallae.trips.v1', SEEN = 'gallae.tour.v1';
 const COLORS = ['#d9432b', '#1f63d6', '#0a7f5a', '#8a45c9', '#b35c00', '#c02672', '#0b7891', '#55606f'];
-const CATS = { sight: '볼거리', food: '맛집', cafe: '카페', shop: '쇼핑', stay: '숙소', move: '교통', etc: '기타' };
+const CATS = { sight: '볼거리', play: '놀거리', food: '맛집', cafe: '카페', shop: '쇼핑', stay: '숙소', move: '교통', etc: '기타' };
 const ECATS = { food: ['식비', '#ff7a5c'], stay: ['숙박', '#5b8def'], move: ['교통', '#3fb68b'], shop: ['쇼핑', '#ffd84a'], fun: ['관광', '#b98be8'], etc: ['기타', '#a9b4c8'] };
 const CURS = { KRW: '원', JPY: '엔', USD: '달러', EUR: '유로', TWD: '대만 달러', HKD: '홍콩 달러', CNY: '위안', THB: '바트', VND: '동', PHP: '페소', SGD: '싱가포르 달러', GBP: '파운드', AUD: '호주 달러' };
 const COVERS = { sea: '바다', city: '도시', mountain: '산', night: '밤', spring: '꽃길', temple: '신사', pagoda: '누각', snow: '눈' };
 const PACK = ['여권 또는 신분증', '항공권과 숙소 예약 확인', '여행자 보험', '유심 또는 eSIM', '충전기와 보조배터리', '멀티 어댑터', '상비약', '세면도구', '갈아입을 옷'];
 const ICON = {
   sight: '<path d="M3 20h18M5 20V10l7-6 7 6v10M10 20v-6h4v6"/>', food: '<path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21v-7M17 14c-3 0-3-11 0-11z"/>',
+  play: '<path d="M4 7h16v4a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4zM14 7v3M14 14v4"/>',
   cafe: '<path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10h1a3 3 0 0 1 0 6h-1M8 3v3M12 3v3"/>', shop: '<path d="M5 8h14l1 13H4zM9 11V7a3 3 0 0 1 6 0v4"/>',
   stay: '<path d="M3 19V6M3 16h18v3M21 16v-3a3 3 0 0 0-3-3h-7v6M7 12h.01"/>', move: '<path d="M6 4h12v12H6zM6 11h12M9 20l-2-4M15 20l2-4"/>', etc: '<path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11zM12 10h.01"/>',
   back: '<path d="M15 5l-7 7 7 7"/>', share: '<path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/>', edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/>', plus: '<path d="M12 5v14M5 12h14"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>',
@@ -124,8 +125,8 @@ function route() {
   const id = h.startsWith('#t=') ? h.slice(3) : '';
   const next = trips.find(t => t.id === id) || null;
   if (id && !next) { history.replaceState(null, '', location.pathname); trip = null; render(); return openDlg('이 여행은 여기에 없어요', '<p>여행은 만든 사람의 브라우저에만 저장돼요. 주소창의 주소를 받았다면, 보낸 사람에게 갈래의 <b>보내기</b> 버튼으로 다시 보내달라고 해주세요.</p><p class="small mute">내가 만든 여행이라면 만들 때 쓴 브라우저에서 열어보세요.</p><div class="acts"><button type="button" class="main" data-a="close">확인</button></div>'); }
-  if (next !== trip) { tab = next && liveDay(next) >= 0 ? 'today' : 'plan'; day = 'all'; picking = false; bigMap = false; fitKey = ''; railAt = null; bodyKey = ''; seenInPreview.clear(); scrollTo(0, 0); }
-  trip = next; render(); if (trip && tab === 'plan') setTimeout(firstTour, 400);
+  if (next !== trip) { tab = next && liveDay(next) >= 0 && next.places.some(p => p.day >= 0) ? 'today' : 'plan'; day = 'all'; picking = false; bigMap = false; fitKey = ''; railAt = null; bodyKey = ''; seenInPreview.clear(); scrollTo(0, 0); }
+  trip = next; render(); if (trip && tab === 'plan' && trip.places.length) setTimeout(firstTour, 400);
 }
 const go = id => { const h = id ? '#t=' + id : ''; if (location.hash === h) route(); else if (id) location.hash = h; else { history.pushState(null, '', location.pathname); route(); } };
 const keyOf = el => { const b = el?.closest?.('#app [data-a]'); return b ? `#app [data-a="${b.dataset.a}"]` + (b.dataset.v ? `[data-v="${b.dataset.v}"]` : '') : ''; };
@@ -166,7 +167,7 @@ function renderHome() {
     : `<ol class="how"><li><b>여행 만들기</b><span>날짜만 정하면 돼요. 아래 예시를 골라 시작해도 좋아요.</span></li><li><b>장소 담기</b><span>이름으로 찾거나 추천 장소에서 골라요. 날짜는 나중에 정해도 돼요.</span></li><li><b>순서 정하기</b><span>끌어서 옮기거나 가까운 순서로 한 번에 정리해요.</span></li><li><b>친구에게 보내기</b><span>링크나 이미지로 보내요. 친구도 로그인 없이 봐요.</span></li></ol>`}
   <section class="samples"><div class="sh"><h2>이런 여행은 어때요?</h2><div class="seg">${[['all', '전체'], ...Object.entries(LANDS).map(([k, l]) => [k, l.name])].map(([k, n]) => `<button data-a="area" data-v="${k}" aria-pressed="${area === k}">${n}</button>`).join('')}</div></div>
   <div class="sgrid">${cards()}</div></section>
-  </div><footer class="night">${nightScene()}<canvas aria-hidden="true"></canvas><div class="foot wrap"><p>여행은 지금 쓰는 이 브라우저에만 저장돼요. 방문 기록과 사이트 데이터를 지우면 함께 사라지니 가끔 백업해 두세요.</p><p style="margin-top:6px">지도·검색 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · 날씨 <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · 환율 <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a></p><div class="row" style="margin-top:8px">${list.length ? '<button data-a="backup">전체 백업</button>' : ''}<button data-a="restore">백업 파일 불러오기</button><button data-a="invite">친구에게 갈래 알려주기</button><button data-a="motion">${calm.matches ? '움직임 켜기' : '움직임 끄기'}</button></div></div></footer></main>`;
+  </div><footer class="night">${nightScene()}<canvas aria-hidden="true"></canvas><div class="foot wrap"><p>여행은 지금 쓰는 이 브라우저에만 저장돼요. 방문 기록과 사이트 데이터를 지우면 함께 사라지니 가끔 백업해 두세요.</p><p style="margin-top:6px">지도·검색 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · 추천 장소 <a href="https://en.wikivoyage.org/" target="_blank" rel="noopener">Wikivoyage</a> · 날씨 <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · 환율 <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a></p><div class="row" style="margin-top:8px">${list.length ? '<button data-a="backup">전체 백업</button>' : ''}<button data-a="restore">백업 파일 불러오기</button><button data-a="invite">친구에게 갈래 알려주기</button><button data-a="motion">${calm.matches ? '움직임 켜기' : '움직임 끄기'}</button></div></div></footer></main>`;
   greeted = true; watch();
   onScroll();
 }
@@ -195,13 +196,13 @@ function renderPlan() {
   $('.days').scrollLeft = old;
   const shown = day === 'all' ? Array.from({ length: n }, (_, i) => i) : [day];
   const guide = guideOf();
-  const start = trip.places.length ? '' : `<div class="box start"><h2>${guide ? `${guide.name}, 어디부터 갈까요?` : '가고 싶은 곳부터 담아볼까요?'}</h2><p class="mute">날짜는 몰라도 괜찮아요. 일단 담아두고 나중에 끌어서 날짜에 넣으면 돼요.</p><div class="row">${guide ? '<button class="main" data-a="recs">추천 장소 보기</button>' : ''}<button data-a="addPlace">이름으로 찾기</button></div></div>`;
+  const start = trip.places.length ? '' : `<div class="box start"><h2>${guide ? `${guide.name}, 어디부터 갈까요?` : '가고 싶은 곳부터 담아볼까요?'}</h2><p class="mute">날짜는 몰라도 괜찮아요. 일단 담아두고 나중에 끌어서 날짜에 넣으면 돼요.</p><div class="row">${canRec() ? '<button class="main" data-a="recs">추천 장소 보기</button>' : ''}<button data-a="addPlace">이름으로 찾기</button></div></div>`;
   $('.body').innerHTML = (staleSent() ? '<div class="resend"><span>보낸 뒤에 일정이 바뀌었어요. 친구는 아직 예전 일정을 보고 있어요.</span><button data-a="share">다시 보내기</button></div>' : '') + start + shown.map(d => {
     const ps = of(d), loc = ps.filter(has);
     return `<section class="day" style="--c:${color(d)}"><div class="dayhead"><h2>${d + 1}일차</h2><span class="mute small">${fmt(dayIso(trip, d))}${w[dayIso(trip, d)] ? ' · ' + w[dayIso(trip, d)] : ''}${loc.length > 1 ? ` · 직선 ${km(pathLen(loc))}` : ''}</span></div>
     <ol class="stops line" data-day="${d}" data-empty="아직 비어 있어요. 장소를 추가하거나 찜한 곳을 끌어오세요.">${ps.map((p, i) => stopHtml(p, i, ps[i - 1])).join('')}</ol>
     ${ps.length && (n > 1 || loc.length > 1) ? `<div class="dayact">${loc.length > 2 ? `<button data-a="optimize" data-v="${d}">${ico('route')}가까운 순서로</button>` : ''}${land() === 'cn' || loc.length < 2 ? '' : `<a class="btn" target="_blank" rel="noopener" href="${esc(gmaps(loc))}">구글 지도 길찾기</a>`}${n > 1 && ps.length ? `<button data-a="swap" data-v="${d}">${ico('swap')}날짜 바꾸기</button>` : ''}</div>` : ''}</section>`;
-  }).join('') + `<section class="day" style="--c:${color(-1)}"><div class="dayhead"><h2>찜한 곳</h2><span class="mute small">날짜를 아직 안 정한 곳</span>${guide ? `<button class="quiet swap" data-a="recs">${ico('plus')}추천 장소</button>` : ''}</div><ol class="stops" data-day="-1" data-empty="가고 싶은 곳을 일단 여기 모아두세요.">${of(-1).map((p, i) => stopHtml(p, i)).join('')}</ol></section>`;
+  }).join('') + `<section class="day" style="--c:${color(-1)}"><div class="dayhead"><h2>찜한 곳</h2><span class="mute small">날짜를 아직 안 정한 곳</span>${canRec() ? `<button class="quiet swap" data-a="recs">${ico('plus')}추천 장소</button>` : ''}</div><ol class="stops" data-day="-1" data-empty="가고 싶은 곳을 일단 여기 모아두세요.">${of(-1).map((p, i) => stopHtml(p, i)).join('')}</ol></section>`;
   document.querySelectorAll('.stops').forEach(el => sorts.push(new Sortable(el, { group: 'stops', handle: '.drag', animation: 150, scroll: true, forceFallback: true, fallbackOnBody: false, onEnd: e => { if (e.from !== e.to || e.oldIndex !== e.newIndex) dropped(); } })));
 }
 function dropped() {
@@ -289,12 +290,12 @@ let rates = null;
 const rateOf = async cur => { if (cur === 'KRW') return 1; rates ||= getJson('https://open.er-api.com/v6/latest/KRW').then(j => j.rates); try { return 1 / (await rates)[cur]; } catch { rates = null; return null; } };
 /* Nominatim 이용 정책에 맞춰 검색 버튼을 눌렀을 때만, 1초에 한 번 이하로 찾고 결과를 기억합니다 */
 const found = new Map(); let lastAsk = 0;
-async function nominatim(q, near, bounded) {
+async function nominatim(q, near, bounded, { limit = 8, box = 0 } = {}) {
   const wait = lastAsk + 1100 - Date.now(); lastAsk = Math.max(Date.now(), lastAsk + 1100);
   if (wait > 0) await new Promise(r => setTimeout(r, wait));
   const u = new URL('https://nominatim.openstreetmap.org/search');
-  Object.entries({ q, format: 'jsonv2', limit: '8', 'accept-language': 'ko', namedetails: '1' }).forEach(e => u.searchParams.set(...e));
-  if (near) u.searchParams.set('viewbox', [near.lon - .7, near.lat + .6, near.lon + .7, near.lat - .6].join());
+  Object.entries({ q, format: 'jsonv2', limit, 'accept-language': 'ko', namedetails: '1' }).forEach(e => u.searchParams.set(...e));
+  if (near) u.searchParams.set('viewbox', [near.lon - (box || .7), near.lat + (box || .6), near.lon + (box || .7), near.lat - (box || .6)].join());
   if (bounded) u.searchParams.set('bounded', '1');
   return (await getJson(u)).map(x => ({ name: x.name || x.display_name.split(',')[0], addr: x.display_name, lat: +x.lat, lon: +x.lon, cat: guess(x), loc: x.namedetails?.name || '' }));
 }
@@ -376,7 +377,7 @@ function tripDlg(t) {
   const f = openDlg(t ? '여행 정보' : '새 여행', `
   <label class="f">여행 이름<input name="title" maxlength="60" value="${esc(t?.title)}" placeholder="예: 엄마랑 교토" autocomplete="off"></label>
   <div class="two"><label class="f">가는 날<input type="date" name="start" value="${t?.start || today()}"></label><label class="f">오는 날<input type="date" name="end" value="${t?.end || iso(toMs(today()) + 2 * DAYMS)}"></label></div>
-  <div class="f"><label for="q">어디로 가요?</label><div class="row" style="flex-wrap:nowrap"><input id="q" name="q" value="${esc(dest.name)}" placeholder="도시 이름" autocomplete="off"><button type="button" class="find">찾기</button></div><div class="res"></div><small>도시를 찾아 고르면 날씨가 나오고 장소 검색이 정확해져요.</small></div>
+  <div class="f"><label for="q">어디로 가요?</label><div class="row" style="flex-wrap:nowrap"><input id="q" name="q" value="${esc(dest.name)}" placeholder="도시 이름" autocomplete="off"><button type="button" class="find">찾기</button></div><div class="res"></div><small class="hintq">도시를 정하면 날씨와 추천 장소가 나와요.</small></div>
   <label class="f">같이 가는 사람<input name="members" value="${esc((t?.members || ['나']).join(', '))}" autocomplete="off"><small>쉼표로 나눠 적으면 가계부에서 정산할 수 있어요.</small></label>
   <div class="f">표지<div class="covers">${Object.entries(COVERS).map(([k, n]) => `<label><input type="radio" name="cover" value="${k}" aria-label="${n}"${k === (t?.cover || 'sea') ? ' checked' : ''}>${cover(k)}</label>`).join('')}</div></div>
   <p class="err" role="alert"></p>
@@ -387,14 +388,22 @@ function tripDlg(t) {
       if (toMs(e) < toMs(s)) return err('오는 날이 가는 날보다 빨라요.');
       if (toMs(e) - toMs(s) > 59 * DAYMS) return err('여행은 60일까지 만들 수 있어요.');
       if (q !== dest.name) dest = { name: q, lat: null, lon: null };
+      const r = !has(dest) && regionIn(q || (t ? '' : d.get('title'))); if (r) dest = { name: q || r.name, lat: r.lat, lon: r.lon, cc: r.cc };
       const v = { title: d.get('title').trim() || (q ? q + ' 여행' : '새 여행'), start: s, end: e, dest, cover: d.get('cover'), members: d.get('members').split(/[,，]/) };
       if (v.members.length > 20) return err('같이 가는 사람은 20명까지 적을 수 있어요.');
       let ok;
       if (t) { const out = trip.places.filter(p => p.day >= Math.round((toMs(e) - toMs(s)) / DAYMS) + 1).length; ok = change(x => Object.assign(x, clean({ ...x, ...v }, true)), out ? `없어진 날의 장소 ${out}곳을 찜한 곳으로 옮겼어요.` : '저장했어요.'); }
-      else { const n = clean({ ...v, id: uid(), checks: PACK.map(x => ({ t: x })) }); ok = commit(() => trips.unshift(n)); if (ok) go(n.id); }
+      else { const n = clean({ ...v, id: uid(), checks: PACK.map(x => ({ t: x })) }); ok = commit(() => trips.unshift(n)); if (ok) { closeDlg(); go(n.id); confetti(); setTimeout(() => { if (trip?.id === n.id && !dlg.open && canRec()) recsDlg(true); }, 700); return; } }
       if (ok) closeDlg(); else err(FULL);
     });
-  wireSearch(f, null, r => { dest = { name: r.name || f.q.value, lat: r.lat, lon: r.lon, cc: /일본$/.test(r.addr) ? 'jp' : /(중국|中国)$/.test(r.addr) && !/홍콩|마카오|香港|澳門|澳门/.test(r.addr) ? 'cn' : '' }; f.q.value = dest.name; });
+  wireSearch(f, null, r => { dest = { name: r.name || f.q.value, lat: r.lat, lon: r.lon, cc: /일본$/.test(r.addr) ? 'jp' : /(중국|中国)$/.test(r.addr) && !/홍콩|마카오|香港|澳門|澳门/.test(r.addr) ? 'cn' : '' }; f.q.value = dest.name; auto = ''; });
+  /* 여행 이름에 적은 지역을 여행지로 채웁니다. 직접 적은 여행지는 건드리지 않습니다 */
+  let auto = '';
+  if (!t) f.elements.title.addEventListener('input', () => {
+    if (f.q.value && f.q.value !== auto) return; const r = regionIn(f.elements.title.value), n = r?.name || ''; if (n === auto) return;
+    auto = n; f.q.value = n; dest = r ? { name: n, lat: r.lat, lon: r.lon, cc: r.cc } : { name: '', lat: null, lon: null };
+    const h = $('.hintq', f); h.textContent = n ? `${n} 여행이네요! 만들면 추천 장소를 바로 보여드릴게요.` : '도시를 정하면 날씨와 추천 장소가 나와요.'; h.classList.toggle('got', !!n);
+  });
 }
 /* 지도에서 찍는 동안 적던 내용을 들고 있다가 그대로 다시 엽니다 */
 let draft = null;
@@ -408,7 +417,7 @@ function placeDlg(init = {}, p = null) {
   // 정수처럼 보이는 키가 앞으로 정렬되므로 '찜한 곳'은 따로 맨 앞에 둡니다
   const first = `<option value="-1"${dv === -1 ? ' selected' : ''}>${days['-1']}</option>`; delete days['-1'];
   const f = openDlg(p ? '장소 고치기' : '장소 추가', `
-  ${!p && guideOf() ? `<button type="button" class="sun" data-a="recs">${guideOf().name} 추천 장소에서 고르기</button>` : ''}
+  ${!p && canRec() ? `<button type="button" class="sun" data-a="recs">추천 장소에서 고르기</button>` : ''}
   <div class="f"><label for="q">장소 찾기</label><div class="row" style="flex-wrap:nowrap"><input id="q" name="q" placeholder="이름, 좌표, 구글 지도 주소" autocomplete="off"><button type="button" class="find">찾기</button></div><div class="res"></div>
   <div class="row small"><span class="pos mute"></span><button type="button" class="quiet pickbtn">지도에서 직접 찍기</button></div></div>
   ${p?.loc ? `<button type="button" data-a="big2" data-v="${p.id}">택시 기사님께 보여주기 (현지어)</button>` : ''}
@@ -616,20 +625,6 @@ function guideDlg(id) {
     if (!t) return err('날짜를 확인해 주세요.'); add(t);
   });
 }
-function recsDlg() {
-  const g = guideOf(); if (!g) return;
-  const same = p => trip.places.find(x => x.loc === p[2] || x.name === p[1]), to = day === 'all' ? -1 : day;
-  openDlg(g.name + ' 추천 장소', `<p class="small mute">${to < 0 ? '담으면 찜한 곳에 들어가요.' : `담으면 ${to + 1}일차에 들어가요.`}</p><ul class="list recs"></ul><p class="err" role="alert"></p><div class="acts"><button type="button" class="main" data-a="close">다 골랐어요</button></div>`);
-  const gone = new Map(); afterClose = () => { if (gone.size) toast(`추천 장소 ${gone.size}곳을 뺐어요.`, () => { commit(() => gone.forEach(([x, i]) => trip.places.splice(i, 0, x))); render(); }); };
-  const ul = $('.recs', dlg);
-  const draw = () => { ul.innerHTML = g.places.map((p, i) => { const h = same(p); return `<li style="--c:var(--ink)">${ico(p[3])}<span class="grow"><b>${p[1]}</b><small>${[h ? (h.day < 0 ? '찜한 곳에 있음' : h.day + 1 + '일차에 있음') : '', p[7]].filter(Boolean).join(' · ') || CATS[p[3]]}</small></span><button type="button" class="${h ? '' : 'sun'}" data-i="${i}" aria-label="${p[1]} ${h ? '빼기' : '담기'}">${h ? '빼기' : '담기'}</button></li>`; }).join(''); };
-  draw();
-  ul.onclick = e => {
-    const b = e.target.closest('[data-i]'); if (!b) return; const p = g.places[b.dataset.i], h = same(p);
-    const ok = commit(() => { if (h) { gone.set(p, [h, trip.places.indexOf(h)]); trip.places = trip.places.filter(x => x.id !== h.id); } else if (gone.has(p)) { const [x, i] = gone.get(p); trip.places.splice(i, 0, x); gone.delete(p); } else trip.places.push(gp(p, to)); });
-    $('.err', dlg).textContent = ok ? '' : FULL; render(); draw(); $(`[data-i="${b.dataset.i}"]`, ul).focus();
-  };
-}
 function swapDlg(a) {
   const o = {}; for (let i = 0; i < nDays(trip); i++) if (i !== a) o[i] = `${i + 1}일차 · ${fmt(dayIso(trip, i))} (${of(i).length}곳)`;
   openDlg('날짜 바꾸기', `<label class="f">${a + 1}일차 일정을 통째로 바꿀 날<select name="b">${opt(o)}</select><small>두 날의 장소가 서로 자리를 바꿔요.</small></label><div class="acts"><button class="main">바꾸기</button></div>`,
@@ -720,7 +715,7 @@ const ACT = {
   outside: () => openOutside(), install, invite, noInstall: () => { setFlag('gallae.install', '1'); render(); toast('첫 화면에서 더 안 보여드릴게요.'); },
   motion: () => { try { localStorage.setItem('gallae.motion', calm.matches ? 'on' : 'off'); } catch { } setMotion(); render(); if (!calm.matches) scrollTo(0, 0); toast(calm.matches ? '움직임을 껐어요.' : '움직임을 켰어요. 천천히 스크롤해 보세요.'); },
   area: v => { area = v; document.querySelectorAll('[data-a=area]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); GUIDES.forEach(g => shown.delete(g.id)); $('.sgrid').innerHTML = cards(); watch(); },
-  visit, addToday: () => placeDlg({ day: todayIdx() }), down: () => scrollTo({ top: $('.sky').offsetHeight - 40, behavior: calm.matches ? 'auto' : 'smooth' }), guide: guideDlg, recs: () => overPlace(recsDlg), swap: v => swapDlg(+v), tour, image: imageAct,
+  visit, addToday: () => placeDlg({ day: todayIdx() }), down: () => scrollTo({ top: $('.sky').offsetHeight - 40, behavior: calm.matches ? 'auto' : 'smooth' }), guide: guideDlg, recs: () => overPlace(() => recsDlg()), swap: v => swapDlg(+v), tour, image: imageAct,
   say: v => { const x = LANDS[land()].say[v]; showBig(x[0], x[1], x[2]); }, big2: v => { const p = trip.places.find(x => x.id === v); overPlace(() => showBig(p.name, p.loc)); },
   home: () => go(''), close: closeDlg, newTrip: () => tripDlg(), editTrip: () => tripDlg(trip), restore, share: shareDlg,
   backup: () => download('갈래 백업 ' + today(), { app: 'gallae', trips }),
