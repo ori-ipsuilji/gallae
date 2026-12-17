@@ -11,7 +11,6 @@ const ccOf = addr => /일본$/.test(addr) ? 'jp' : /(중국|中国)$/.test(addr)
 const COVERS = { sea: '바다', city: '도시', mountain: '산', night: '밤', spring: '꽃길', temple: '신사', pagoda: '누각', snow: '눈', tower: '에펠탑', clock: '시계탑', gaudi: '성당', arena: '콜로세움', canal: '운하', oldtown: '구시가', palace: '궁전', alps: '알프스', palm: '야자수 해변', isle: '화산섬', port: '항구', lantern: '등불 거리', skyline: '상하이 야경', hanok: '한옥', wat: '황금 사원', lights: '항구 야경' };
 const PACK = ['여권 또는 신분증', '항공권과 숙소 예약 확인', '여행자 보험', '유심 또는 eSIM', '충전기와 보조배터리', '멀티 어댑터', '상비약', '세면도구', '갈아입을 옷'];
 const ICON = {
-  camera: '<path d="M4 8h4l2-3h4l2 3h4v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
   sight: '<path d="M3 20h18M5 20V10l7-6 7 6v10M10 20v-6h4v6"/>', food: '<path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21v-7M17 14c-3 0-3-11 0-11z"/>',
   play: '<path d="M4 7h16v4a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4zM14 7v3M14 14v4"/>',
   cafe: '<path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10h1a3 3 0 0 1 0 6h-1M8 3v3M12 3v3"/>', shop: '<path d="M5 8h14l1 13H4zM9 11V7a3 3 0 0 1 6 0v4"/>',
@@ -141,7 +140,6 @@ function route() {
   const h = location.hash;
   afterClose = null; closeDlg();
   if (h.startsWith('#s=')) { const raw = h.slice(3); history.replaceState(null, '', location.pathname); trip = null; render(); return receive(raw); }
-  if (h.startsWith('#k=')) { let k = ''; try { k = decodeURIComponent(h.slice(3)).slice(0, 60); } catch { } history.replaceState(null, '', location.pathname); if (k) setFlag(CODE, k); }
   const id = h.startsWith('#t=') ? h.slice(3) : '';
   const next = trips.find(t => t.id === id) || null;
   if (id && !next) { history.replaceState(null, '', location.pathname); trip = null; render(); return openDlg('이 여행은 여기에 없어요', '<p>여행은 만든 사람의 브라우저에만 저장돼요. 주소창의 주소를 받았다면, 보낸 사람에게 갈래의 <b>보내기</b> 버튼으로 다시 보내달라고 해주세요.</p><p class="small mute">내가 만든 여행이라면 만들 때 쓴 브라우저에서 열어보세요.</p><div class="acts"><button type="button" class="main" data-a="close">확인</button></div>'); }
@@ -185,7 +183,7 @@ function renderHome() {
   <div class="hero"><div><h1><span class="sr">이번엔 어디로 갈래?</span><span aria-hidden="true">${letters('이번엔')}<br>${letters('어디로 갈래?', 3)}</span></h1><p>가고 싶은 곳을 모아 날짜별로 놓으면 지도에 동선이 그려져요. 로그인은 필요 없어요.</p></div><div class="go"><button class="main" data-a="newTrip">${ico('plus')}새 여행</button>${soon ? `<a class="btn soon" href="#t=${soon.id}"><span>${liveDay(soon) >= 0 ? '오늘 일정 보기' : `${esc(soon.title)} ${dday(soon)}`}</span></a>` : ''}</div></div></div><button class="cue" data-a="down">아래로 내려보세요<i></i></button></div></header><div class="wrap">${tipHtml()}
   ${list.length ? `<div class="trips">${list.map(t => `<a class="trip" href="#t=${t.id}">${cover(t.cover)}<div><h2>${esc(t.title)}</h2><p class="mute">${fmt(t.start)} ~ ${fmt(t.end)} · ${dday(t)}</p>${nextOf(t) ? `<p class="then">다음은 ${esc(nextOf(t).name)}</p>` : ''}</div></a>`).join('')}</div>`
     : `<ol class="how"><li><b>여행 만들기</b><span>날짜만 정하면 돼요. 아래에서 취향에 맞는 곳을 추천받아도 좋아요.</span></li><li><b>장소 담기</b><span>이름으로 찾거나 추천 장소에서 골라요. 날짜는 나중에 정해도 돼요.</span></li><li><b>순서 정하기</b><span>끌어서 옮기거나 가까운 순서로 한 번에 정리해요.</span></li><li><b>친구에게 보내기</b><span>링크나 이미지로 보내요. 친구도 로그인 없이 봐요.</span></li></ol>`}
-  ${aiHome()}${tasteHtml()}
+  ${askHome()}${tasteHtml()}
   </div><footer class="night">${nightScene()}<canvas aria-hidden="true"></canvas><div class="foot wrap"><p>여행은 지금 쓰는 이 브라우저에만 저장돼요. 방문 기록과 사이트 데이터를 지우면 함께 사라지니 가끔 백업해 두세요.</p><p style="margin-top:6px">지도·검색 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · 추천 장소 <a href="https://en.wikivoyage.org/" target="_blank" rel="noopener">Wikivoyage</a> · 날씨 <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · 환율 <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a></p><div class="row" style="margin-top:8px">${list.length ? '<button data-a="backup">전체 백업</button>' : ''}<button data-a="restore">백업 파일 불러오기</button><button data-a="invite">친구에게 갈래 알려주기</button><button data-a="motion">${calm.matches ? '움직임 켜기' : '움직임 끄기'}</button></div></div></footer></main>`;
   greeted = true; watch();
   onScroll();
@@ -216,7 +214,7 @@ function renderPlan() {
   const shown = day === 'all' ? Array.from({ length: n }, (_, i) => i) : [day];
   const guide = guideOf();
   const start = trip.places.length ? '' : `<div class="box start"><h2>${guide ? `${guide.name}, 어디부터 갈까요?` : '가고 싶은 곳부터 담아볼까요?'}</h2><p class="mute">날짜는 몰라도 괜찮아요. 일단 담아두고 나중에 끌어서 날짜에 넣으면 돼요.</p><div class="row">${canRec() ? '<button class="main" data-a="recs">추천 장소 보기</button>' : ''}<button data-a="addPlace">이름으로 찾기</button></div></div>`;
-  $('.body').innerHTML = aiBar() + (staleSent() ? '<div class="resend"><span>보낸 뒤에 일정이 바뀌었어요. 친구는 아직 예전 일정을 보고 있어요.</span><button data-a="share">다시 보내기</button></div>' : '') + start + shown.map(d => {
+  $('.body').innerHTML = askBar() + (staleSent() ? '<div class="resend"><span>보낸 뒤에 일정이 바뀌었어요. 친구는 아직 예전 일정을 보고 있어요.</span><button data-a="share">다시 보내기</button></div>' : '') + start + shown.map(d => {
     const ps = of(d), loc = ps.filter(has);
     return `<section class="day" style="--c:${color(d)}"><div class="dayhead"><h2>${d + 1}일차</h2><span class="mute small">${fmt(dayIso(trip, d))}${w[dayIso(trip, d)] ? ' · ' + w[dayIso(trip, d)] : ''}${loc.length > 1 ? ` · 직선 ${km(pathLen(loc))}` : ''}</span></div>
     <ol class="stops line" data-day="${d}" data-empty="아직 비어 있어요. 장소를 추가하거나 찜한 곳을 끌어오세요.">${ps.map((p, i) => stopHtml(p, i, ps[i - 1])).join('')}</ol>
@@ -486,15 +484,14 @@ function renderMoney() {
   ${st.length ? `<div class="box"><h2>이렇게 보내면 끝</h2><ul class="list">${st.map(([a, b, v]) => `<li><span class="open" style="display:flex"><span>${esc(a)} → ${esc(b)}</span><span class="amt num">${won(v)}</span></span></li>`).join('')}</ul><button style="margin-top:8px" data-a="copySettle">정산 내용 복사</button></div>` : ''}
   <div class="box"><h2>쓴 내역</h2>${es.length ? `<ul class="list">${[...es].reverse().map(e => `<li><button class="open" data-a="editMoney" data-v="${e.id}"><span>${esc(e.title)}<small>${ECATS[e.cat][0]} · ${esc(e.payer)} 결제 · ${e.split.length}명 나눔</small></span><span class="amt num">${won(krw(e))}${e.cur !== 'KRW' ? `<small>${e.amount.toLocaleString('ko-KR')} ${CURS[e.cur]}</small>` : ''}</span></button></li>`).join('')}</ul>` : '<p class="mute">아직 적은 돈이 없어요. 외화로 적으면 원화로 바꿔드려요.</p>'}</div>`;
 }
-function moneyDlg(e, pre) {
-  const last = trip.expenses.at(-1), cur = e?.cur || pre?.cur || last?.cur || curHere(), who = [...new Set([...trip.members, ...(e ? [e.payer, ...e.split] : [])])];
+function moneyDlg(e) {
+  const last = trip.expenses.at(-1), cur = e?.cur || last?.cur || curHere(), who = [...new Set([...trip.members, ...(e ? [e.payer, ...e.split] : [])])];
   const whoOpt = Object.fromEntries(who.map(m => [' ' + m, m]));
   const f = openDlg(e ? '지출 고치기' : '쓴 돈 적기', `
-  ${pre ? `<div class="readnote">${pre.note}</div>` : !e && aiOn ? `<button type="button" class="sun" data-a="ai" data-v="receipt">${ico('camera')}영수증 찍어서 적기</button>` : ''}
-  <label class="f">무엇에 썼어요?<input name="title" maxlength="60" value="${esc(e?.title ?? pre?.title)}" placeholder="예: 라멘" autocomplete="off"></label>${e || pre ? '' : exs('title', ['점심', '교통카드 충전', '입장권', '편의점', '숙소'])}
-  <div class="two"><label class="f">금액<input name="amount" type="number" inputmode="decimal" min="0" step="any" value="${e?.amount ?? pre?.amount ?? ''}"></label><label class="f">통화<select name="cur">${opt(CURS, cur)}</select></label></div>
+  <label class="f">무엇에 썼어요?<input name="title" maxlength="60" value="${esc(e?.title)}" placeholder="예: 라멘" autocomplete="off"></label>${e ? '' : exs('title', ['점심', '교통카드 충전', '입장권', '편의점', '숙소'])}
+  <div class="two"><label class="f">금액<input name="amount" type="number" inputmode="decimal" min="0" step="any" value="${e?.amount ?? ''}"></label><label class="f">통화<select name="cur">${opt(CURS, cur)}</select></label></div>
   <label class="f rate">환율 (1 단위에 몇 원)<input name="rate" type="number" inputmode="decimal" min="0" step="any" value="${e?.rate ?? ''}"><small>오늘 환율을 넣어드려요. 카드 환율에 맞게 고쳐도 돼요.</small></label>
-  <div class="f">종류${radios('cat', Object.fromEntries(Object.entries(ECATS).map(([k, v]) => [k, v[0]])), e?.cat || (Object.hasOwn(ECATS, pre?.cat) ? pre.cat : 'food'))}</div>
+  <div class="f">종류${radios('cat', Object.fromEntries(Object.entries(ECATS).map(([k, v]) => [k, v[0]])), e?.cat || 'food')}</div>
   <label class="f">누가 냈어요?<select name="payer">${opt(whoOpt, ' ' + (e?.payer || last?.payer || who[0]))}</select></label>
   <div class="f">누구랑 나눠요?<div class="chips">${who.map(m => `<label><input type="checkbox" name="split" value="${esc(m)}"${!e || e.split.includes(m) ? ' checked' : ''}><span>${esc(m)}</span></label>`).join('')}</div></div>
   <p class="err" role="alert"></p>
@@ -557,9 +554,8 @@ async function install() {
 }
 async function invite() {
   const text = '여행 일정 짜는 사이트야. 로그인 없이 바로 쓸 수 있어. 어디 갈지 모르겠으면 취향만 골라봐, 나라랑 지역을 추천해줘!';
-  const url = APP + (aiOn && getFlag(CODE) ? '#k=' + encodeURIComponent(getFlag(CODE)) : '');
-  if (navigator.share) { try { await navigator.share({ title: '갈래', text, url }); } catch { } return; }
-  if (!await copy(text + '\n' + url, '소개 글과 링크를 복사했어요. 친구에게 붙여넣으세요.')) toast('복사하지 못했어요. 주소창의 주소를 보내주세요.');
+  if (navigator.share) { try { await navigator.share({ title: '갈래', text, url: APP }); } catch { } return; }
+  if (!await copy(text + '\n' + APP, '소개 글과 링크를 복사했어요. 친구에게 붙여넣으세요.')) toast('복사하지 못했어요. 주소창의 주소를 보내주세요.');
 }
 /* 보낸 뒤에 일정이 바뀌면 다시 보내라고 알려줍니다. 내용이 아니라 짧은 지문만 기억합니다 */
 function print(t) { const { i, ...v } = pack(t, false, false); let h = 5381; for (const c of JSON.stringify(v)) h = (h * 33 ^ c.codePointAt(0)) >>> 0; return h.toString(36); }
@@ -744,7 +740,7 @@ const ACT = {
   arrange: () => { closeDlg(); arrangeDlg(); }, visit, addToday: () => placeDlg({ day: todayIdx() }), down: () => scrollTo({ top: $('.sky').offsetHeight - 40, behavior: calm.matches ? 'auto' : 'smooth' }), guide: guideDlg, recs: () => overPlace(() => recsDlg()), swap: v => swapDlg(+v), tour, image: imageAct,
   say: v => { const x = LANDS[land()].say[v]; showBig(x[0], x[1], x[2]); }, big2: v => { const p = trip.places.find(x => x.id === v); overPlace(() => showBig(p.name, p.loc)); },
   taste: v => { want.has(v) ? want.delete(v) : want.add(v); printTickets(0); }, span: v => { span2 = v; printTickets(0); }, reroll: () => printTickets(turnNo + 1), pick: pickPlace, allTrips: toggleAll,
-  ai: v => { afterClose = null; aiDlg(v); },
+  ask: v => askDlg(v),
   home: () => go(''), close: closeDlg, newTrip: () => tripDlg(), editTrip: () => tripDlg(trip), restore, share: shareDlg,
   backup: () => download('갈래 백업 ' + today(), { app: 'gallae', trips }),
   file: () => { const m = dlg.querySelector('[name=m]').checked, o = dlg.querySelector('[name=o]').checked, t = clone(trip); t.checks = []; if (!m) t.expenses = []; if (!o) t.notes = []; download(trip.title, { app: 'gallae', money: m, notes: o, trips: [t] }); },
@@ -760,7 +756,7 @@ const ACT = {
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) ACT[b.dataset.a]?.(b.dataset.v, b); });
 document.addEventListener('change', e => { const id = e.target.dataset?.c; if (id) { if (!commit(() => { trip.checks.find(x => x.id === id).done = e.target.checked; })) return render(); $('.box h2 span').textContent = `${trip.checks.filter(x => x.done).length}/${trip.checks.length}`; } });
-document.addEventListener('submit', e => { if (e.target.dataset.f === 'aihome') { e.preventDefault(); const v = e.target.ask.value.trim(); return v ? aiDlg('plan', v, true) : e.target.ask.focus(); } if (e.target.dataset.f !== 'check') return; e.preventDefault(); const v = e.target.t.value.trim(); if (!v) return; change(t => t.checks.push({ id: uid(), t: v, done: false })); $('[data-f=check] input').focus(); });
+document.addEventListener('submit', e => { if (e.target.dataset.f === 'askhome') { e.preventDefault(); const v = e.target.ask.value.trim(); return v ? askDlg('plan', v, true) : e.target.ask.focus(); } if (e.target.dataset.f !== 'check') return; e.preventDefault(); const v = e.target.t.value.trim(); if (!v) return; change(t => t.checks.push({ id: uid(), t: v, done: false })); $('[data-f=check] input').focus(); });
 addEventListener('hashchange', route);
 addEventListener('popstate', () => { if (!location.hash) route(); });
 /* 다른 탭에서 바뀌면 이어받습니다. 창에 쓰던 내용은 그대로 둡니다 */
