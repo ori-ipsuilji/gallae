@@ -13,10 +13,10 @@ body{margin:0;background:#ffb88c;color:var(--ink);font:17px/1.6 "Noto Sans KR",s
 h1,h2,h3,p,ol,ul{margin:0}ol,ul{padding:0;list-style:none}
 button,input,textarea{font:inherit;color:inherit}
 button,.btn{border:0;border-radius:14px;min-height:46px;padding:9px 17px;background:#f2e6dc;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;color:var(--ink)}
-button:hover,.btn:hover{background:#e9d8ca}.main{background:var(--ink);color:#fff}.main:hover{background:#2b3760}.sun{background:var(--sun)}.sun:hover{background:#ffcc1f}
+button:hover,.btn:hover{background:#e9d8ca}.main{position:relative;background:var(--ink);color:#fff}.main:hover{background:#2b3760}.sun{background:var(--sun)}.sun:hover{background:#ffcc1f}
 button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,.btn:focus-within{outline:3px solid #1f63d6;outline-offset:2px}
 button:disabled{opacity:.5;cursor:default}
-.sky{position:relative;height:clamp(230px,34vw,340px);overflow:hidden}
+.sky{position:relative;margin-bottom:-1px;height:clamp(230px,34vw,340px);overflow:hidden}
 .sky svg.view{position:absolute;inset:0;width:100%;height:100%}
 .sky h1{position:absolute;left:0;right:0;top:clamp(26px,5vw,50px);text-align:center;font:400 clamp(46px,9vw,76px)/1 var(--disp);color:#fff}
 .sky p{position:absolute;left:16px;right:16px;top:clamp(84px,14.5vw,142px);text-align:center;font-weight:600;color:var(--ink)}
@@ -33,7 +33,7 @@ small,.small{font-size:15px;font-weight:400;color:var(--mute)}.err{color:#b42318
 .acts{justify-content:flex-end}.snap{display:flex;gap:10px;flex-wrap:wrap}.snap .btn{flex:1 1 180px;min-height:60px;position:relative}.snap input{position:absolute;width:1px;height:1px;opacity:0}
 .days{display:grid;gap:14px}.days>li{border-left:6px solid var(--c);padding-left:14px}.days b{color:var(--c)}.days ul{display:grid;gap:8px;margin-top:5px}.days li li span{display:block}
 .new{background:#ffef9f;border-radius:5px;padding:0 4px}
-.menu li{border-top:1px solid var(--line)}.menu button{width:100%;background:none;justify-content:space-between;text-align:left;padding:12px 4px;border-radius:8px}.menu button:hover{background:#fff8e0}.menu span{display:block}.menu i{font-style:normal;font-size:14px;font-weight:400;background:#ffe0d2;border-radius:99px;padding:2px 9px;display:inline-block;margin:4px 4px 0 0}.menu .amt{white-space:nowrap}
+.menu li{border-top:1px solid var(--line)}.menu button{width:100%;background:none;justify-content:space-between;text-align:left;padding:12px 4px;border-radius:8px}.menu button:hover{background:#fff8e0}.menu span,.menu small{display:block}.menu i{font-style:normal;font-size:14px;font-weight:400;background:#ffe0d2;border-radius:99px;padding:2px 9px;display:inline-block;margin:4px 4px 0 0}.menu .amt{white-space:nowrap}
 .big{background:var(--ink);color:#fff;border-radius:18px;padding:26px 20px;text-align:center}.big b{display:block;font-size:clamp(30px,7vw,48px);line-height:1.3}.big small{color:#d5dcf0}
 .list li{padding:8px 0;border-top:1px solid var(--line)}
 #out{scroll-margin-top:16px}
@@ -81,7 +81,7 @@ function draw() {
 }
 const say = m => { const e = $('#form .err'); if (e) e.textContent = m; };
 const li = (p, isNew) => `<li><span>${p.time ? `<b>${esc(p.time)}</b> ` : ''}<span style="display:inline"${isNew ? ' class="new"' : ''}>${esc(p.name)}</span></span>${p.memo ? `<small>${esc(p.memo)}</small>` : ''}</li>`;
-const send = (data, label) => { const url = APP + '#a=' + pack(data); return `<div class="acts"><button type="button" data-copy="${esc(url)}">링크 복사</button><a class="btn main" target="_blank" rel="noopener" href="${esc(url)}">${label}</a></div><p class="small">지도에 정말 있는 곳인지는 갈래가 확인해요. 갈래를 쓰던 브라우저에서 열어주세요. 다른 곳에서 열리면 링크를 복사해서 붙여넣으면 돼요.</p>`; };
+const send = (data, label) => { const url = APP + '#a=' + pack(data); return `<div class="acts"><button type="button" data-copy="${esc(url)}">링크 복사</button><a class="btn main" target="_blank" rel="noopener" href="${esc(url)}">${label}</a></div><p class="small">${['plan', 'edit', 'paste'].includes(data.k) ? '지도에 정말 있는 곳인지는 갈래가 확인해요. ' : ''}갈래를 쓰던 브라우저에서 열어주세요. 다른 곳에서 열리면 링크를 복사해서 붙여넣으면 돼요.</p>`; };
 const tid = () => trip()?.i || '';
 const VIEW = {
   plan(r) { const d = arr(r.days); if (!d.length) return `<p>${esc(r.note || '어디로 며칠 가는지 조금 더 적어주세요.')}</p>`; return `<h2>${esc(r.title)}</h2>${r.note ? `<p>${esc(r.note)}</p>` : ''}<ol class="days">${d.map((x, i) => `<li style="--c:${C[i % 7]}"><b>${i + 1}일차 ${esc(x.theme)}</b><ul>${arr(x.places).map(p => li(p)).join('')}</ul></li>`).join('')}</ol>${send({ k: 'plan', r }, '갈래에서 시작하기')}<form id="more" novalidate><label>마음에 안 드는 곳이 있나요?<textarea id="again" rows="2" placeholder="2일차는 좀 더 여유 있게"></textarea></label><div class="acts" style="margin-top:8px"><button class="sun">이어서 고치기</button></div></form>`; },
@@ -96,7 +96,7 @@ function show() { const o = $('#out'), r = st.res[st.kind]; o.hidden = !r; o.sty
 async function run(kind, prompt, opts) {
   const me = ++turn, o = $('#out'); ctl = new AbortController(); document.body.classList.add('busy');
   const busy = [...$('#form').querySelectorAll('button,input'), ...$('#tabs').children]; busy.forEach(b => { b.disabled = true; }); say('');
-  o.hidden = false; o.style.cssText = 'display:grid;gap:12px;border-top:2px solid var(--line);padding-top:18px'; o.innerHTML = '<p id="wait"><b>Claude가 생각하고 있어요</b><br><small>처음에는 허용할지 물어봐요. 일정은 1분쯤 걸릴 수 있어요.</small></p><div class="acts"><button type="button" data-stop>그만두기</button></div>';
+  o.hidden = false; o.style.cssText = 'display:grid;gap:12px;border-top:2px solid var(--line);padding-top:18px'; o.innerHTML = '<p id="wait"><b>Claude가 생각하고 있어요</b><br><small>처음에는 허용할지 물어봐요. 일정은 1분쯤 걸릴 수 있어요.</small></p><div class="acts"><button type="button" data-stop>그만두기</button></div>'; o.scrollIntoView({ block: 'nearest' });
   let msg = '';
   try {
     const r = await sample.json(`${BASE}\n\n할 일: ${K[kind].rule}\n\n오늘은 ${today()}.\n${prompt}`, { signal: ctl.signal, cache: false, modelTier: ['plan', 'edit'].includes(kind) ? 'default' : kind === 'talk' ? 'quick' : 'default', onText: ({ text }) => { const n = (text.match(/"(?:name|item)"\s*:/g) || []).length; if (me === turn && n && $('#wait b')) $('#wait b').textContent = `적고 있어요. 지금까지 ${n}개`; }, ...opts });

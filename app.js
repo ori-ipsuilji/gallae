@@ -140,7 +140,7 @@ function route() {
   const h = location.hash;
   afterClose = null; closeDlg();
   if (h.startsWith('#s=')) { const raw = h.slice(3); history.replaceState(null, '', location.pathname); trip = null; render(); return receive(raw); }
-  if (h.startsWith('#a=') || h === '#ai') { history.replaceState(null, '', location.pathname); trip = null; render(); if (h !== '#ai') return fromAi(h.slice(3)); setFlag('gallae.ai', '1'); return; }
+  if (h.startsWith('#a=') || h === '#ai') { history.replaceState(null, '', location.pathname); setFlag('gallae.ai', '1'); trip = null; render(); if (h !== '#ai') fromAi(h.slice(3)); return; }
   const id = h.startsWith('#t=') ? h.slice(3) : '';
   const next = trips.find(t => t.id === id) || null;
   if (id && !next) { history.replaceState(null, '', location.pathname); trip = null; render(); return openDlg('이 여행은 여기에 없어요', '<p>여행은 만든 사람의 브라우저에만 저장돼요. 주소창의 주소를 받았다면, 보낸 사람에게 갈래의 <b>보내기</b> 버튼으로 다시 보내달라고 해주세요.</p><p class="small mute">내가 만든 여행이라면 만들 때 쓴 브라우저에서 열어보세요.</p><div class="acts"><button type="button" class="main" data-a="close">확인</button></div>'); }
