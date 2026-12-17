@@ -17,3 +17,6 @@ Nominatim은 전체 사용자를 합쳐 초당 1회까지만 쓸 수 있고 자�
 라이브러리: Leaflet, SortableJS, lz-string (`vendor/`에 라이선스 포함)
 
 예시 여행(`guides.js`)의 장소 위치는 OpenStreetMap 데이터이며 [ODbL](https://opendatacommons.org/licenses/odbl/)을 따릅니다.
+
+## 파일
+- `app.js` 화면과 저장, `today.js` 여행 당일 화면, `show.js` 움직이는 풍경과 효과, `guides.js` 예시 여행
