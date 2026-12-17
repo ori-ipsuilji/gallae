@@ -189,4 +189,4 @@ async function locate(name, near) {
 
 /* ---------- 화면에 붙이는 부분 ---------- */
 const askHome = () => `<form class="aihome" data-f="askhome"><div><h2>말로 적으면 일정이 나와요</h2><p>어디로, 며칠, 누구랑 가는지 편하게 적어주세요.</p></div><div class="askrow"><textarea name="ask" rows="2" maxlength="600" placeholder="${PLAN_EX[0]}" aria-label="가고 싶은 여행"></textarea><button>일정 짜줘</button></div>${exs('ask', PLAN_EX, '눌러서 써보세요')}${aiBox('plan')}</form>`;
-const askBar = () => isPast(trip) || !(trip.dest.name || regionIn(trip.title) || trip.places.length) ? '' : `<button class="aibar" data-a="ask" data-v="edit"><span class="spark" aria-hidden="true"></span><span><b>말로 부탁하기</b><small>예: ${esc(editEx()[0])}</small></span></button>`;
+const askBar = () => isPast(trip) || !(trip.dest.name || regionIn(trip.title) || trip.places.length) ? '' : `<div class="aibars"><button class="aibar" data-a="ask" data-v="edit"><span class="spark" aria-hidden="true"></span><span><b>말로 부탁하기</b><small>예: ${esc(editEx()[0])}</small></span></button><button class="aibar ai" data-a="toai"><span class="spark" aria-hidden="true"></span><span><b>AI에게 맡기기</b><small>무엇이든 자유롭게, Claude 로그인 필요</small></span></button></div>`;

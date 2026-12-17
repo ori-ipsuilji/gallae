@@ -4,14 +4,12 @@
    결과는 #a= 주소로 받아서, 지도에 정말 있는 곳인지 확인하고 미리 보여준 뒤에 넣습니다 */
 const AI_PAGE = 'https://claude.ai/artifact/68m6fd3EYT3mbmKsKczggX';
 const zip = o => LZString.compressToEncodedURIComponent(JSON.stringify(o)).replace(/\+/g, '_');
-/* 갈래 AI에서 한 번이라도 넘어온 기기에서만 버튼을 보여줍니다. 그 페이지를 못 여는 사람에게는 보이지 않습니다 */
-const aiReady = () => !!AI_PAGE && !!getFlag('gallae.ai');
-const aiBox = kind => aiReady() ? `<div class="toai"><span>더 어려운 부탁은 Claude가 잘해요.</span>${kind === 'plan' ? `<a class="btn" target="_blank" rel="noopener" href="${AI_PAGE}">갈래 AI 열기</a>` : '<button type="button" data-a="toai">Claude에게 맡기기</button>'}</div>` : '';
+const aiBox = kind => `<div class="toai"><span>여기는 간단한 부탁을 공짜로 들어줘요. 더 어려운 건 AI에게 맡겨보세요.</span>${kind === 'plan' ? `<a class="btn" target="_blank" rel="noopener" href="${AI_PAGE}">갈래 AI 열기</a>` : '<button type="button" data-a="toai">AI에게 맡기기</button>'}</div>`;
 /* 장소 이름, 날짜, 시간만 담습니다. 메모, 사람 이름, 가계부는 넣지 않습니다 */
 const tripCode = () => '갈래일정:' + zip({ i: trip.id, t: trip.title, d: trip.dest.name, n: nDays(trip), s: trip.start, p: trip.places.map(p => [p.id, p.day, p.name, p.cat, p.time]) });
 async function toAi() {
   const code = tripCode(), done = await copy(code, '지금 일정을 복사했어요.');
-  openDlg('Claude에게 맡기기', `<p>${done ? '지금 일정을 복사했어요. 갈래 AI를 열고 <b>일정 고치기</b>나 <b>준비물 챙기기</b>에 붙여넣으세요.' : '아래 글자를 모두 복사해서 갈래 AI에 붙여넣으세요.'}</p>${done ? '' : `<textarea readonly rows="4" aria-label="지금 일정">${esc(code)}</textarea>`}<p class="small mute">장소 이름과 날짜, 시간만 들어 있어요. 메모와 가계부는 보내지 않아요.</p><div class="acts"><a class="btn main" target="_blank" rel="noopener" href="${AI_PAGE}">갈래 AI 열기</a></div>`);
+  openDlg('AI에게 맡기기', `<p>${done ? '지금 일정을 복사했어요. 갈래 AI를 열고 <b>일정 고치기</b>나 <b>준비물 챙기기</b>에 붙여넣으세요.' : '아래 글자를 모두 복사해서 갈래 AI에 붙여넣으세요.'}</p>${done ? '' : `<textarea readonly rows="4" aria-label="지금 일정">${esc(code)}</textarea>`}<p class="small mute">장소 이름과 날짜, 시간만 들어 있어요. 메모와 가계부는 보내지 않아요. 갈래 AI는 Claude 로그인이 필요해요.</p><div class="acts"><a class="btn main" target="_blank" rel="noopener" href="${AI_PAGE}">갈래 AI 열기</a></div>`);
 }
 
 /* ---------- 결과 받기 ---------- */
