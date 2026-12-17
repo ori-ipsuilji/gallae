@@ -404,3 +404,23 @@ html:not(.calm) .booth:not(.in)~.tickets .tk{transform:translateY(-101%)}
 .tkmain .cover{height:116px}.tkb{padding:12px 16px 14px}.stub{padding:12px 16px 16px}.stub p{display:none}.slip+.slip .tk{border-radius:18px}}
 @media(max-width:520px){.keys button{padding-inline:13px}.near2 small{width:auto;align-self:center;margin-right:4px}}
 .tickets:not(.vis) .cover *{animation-play-state:paused}
+
+/* 눌러 쓰는 예시 */
+.exs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}label.f+.exs{margin-top:-4px}.exs small{color:var(--mute);font-size:14px;margin-right:2px}
+.exs button{min-height:38px;padding:6px 12px;font-size:15px;font-weight:500;background:#eef2f9;border-radius:19px;white-space:normal;text-align:left;justify-content:flex-start}.exs button:hover{background:#fff0b3}
+form.inline:has(.exs){flex-wrap:wrap}form.inline:has(.exs)>input{flex:1;width:auto}form.inline .exs{flex-basis:100%;margin-top:2px}
+/* AI */
+.aihome{margin-top:44px;background:#ffe27a;border-radius:24px;padding:24px;display:grid;gap:14px}
+.aihome h2{font:400 27px/1.3 var(--disp)}.aihome .exs{margin:0}.aihome .exs button{background:#fff3c4}.aihome .exs button:hover{background:#fff}.aihome .exs small{color:#5c4a08}
+.askrow{display:flex;gap:10px;align-items:stretch}.askrow textarea{flex:1;min-height:64px;border-color:#b89518;font-size:17px}.askrow button{background:var(--ink);color:#fff;padding-inline:24px}.askrow button:hover{background:#2b3760}
+.aibar{width:100%;justify-content:flex-start;text-align:left;background:#fff3c4;border-radius:16px;padding:12px 16px;gap:13px;margin:12px 0;white-space:normal}.aibar:hover{background:#ffe99a}
+.aibar b{display:block}.aibar small{display:block;font-weight:400;font-size:15px;color:#5c4a08}
+.spark{width:26px;height:26px;flex:none;background:#d99a00;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);animation:twirl 5s ease-in-out infinite}@keyframes twirl{0%,70%,100%{transform:none}85%{transform:rotate(90deg) scale(1.2)}}
+.aitabs button{min-height:40px;padding:6px 12px;font-size:15px}.aitabs button[aria-pressed=true]{background:var(--ink);color:#fff}
+.snap{display:flex;gap:8px;flex-wrap:wrap}.snap .btn{flex:1;min-height:56px;position:relative}.btn.main{background:var(--ink);color:#fff}.btn.main:hover{background:#2b3760}.snap .btn:focus-within{outline:3px solid var(--focus);outline-offset:2px}
+.aiwait{padding:36px 0 10px}.aiwait p{color:var(--ink);font-weight:600}.aiwait small{display:block;margin:4px 0 10px}
+.lost{background:#f1f4f9;border-radius:14px;padding:13px 15px;display:grid;gap:6px}.lost label{display:flex;align-items:center;gap:10px;min-height:40px}.lost label span{flex:1}.lost input,.picklist input{width:20px;height:20px;flex:none}
+.picklist label{display:flex;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}.picklist label:first-child{border:0}.picklist small{display:block;color:var(--mute);font-size:14px}
+.readnote{background:#fff3c4;border-radius:14px;padding:12px 15px;font-size:15px}.readnote summary{cursor:pointer;margin-top:6px}
+.menu .tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.menu .amt{white-space:nowrap}
+@media(max-width:560px){.aihome{padding:20px 16px;border-radius:20px;margin-top:34px}.askrow{flex-direction:column}.askrow button{min-height:50px}}

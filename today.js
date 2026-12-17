@@ -34,7 +34,7 @@ function renderToday() {
     ${next.loc ? `<button class="quiet wide" data-a="big2" data-v="${next.id}">택시 기사님께 보여주기</button>` : ''}</section>`
       : `<section class="box nextup" style="--c:${color(d)}"><h2>${all ? '수고했어요!' : '어디로 가볼까요?'}</h2><p class="memo">${all ? (tomorrow ? `내일은 ${esc(tomorrow.name)}부터 시작해요.${tomorrow.time ? ` ${tomorrow.time} 예정이에요.` : ''}` : d + 1 < nDays(trip) ? '내일 일정은 아직 비어 있어요.' : '여행의 마지막 날이에요. 조심히 돌아오세요.') : '발길 닿는 대로 다녀도 좋고, 지금 한 곳을 넣어도 좋아요.'}</p>${all ? '' : '<button class="main" data-a="addToday">오늘 갈 곳 추가</button>'}</section>`}
   ${ps.length ? `<section class="box"><h2>오늘 일정</h2><ul class="list visits" style="--c:${color(d)}">${ps.map(p => `<li><button class="tick${isDone(trip, p) ? ' ok' : ''}" data-a="visit" data-v="${p.id}" aria-pressed="${isDone(trip, p)}" aria-label="${esc(p.name)} 다녀옴">${ico('check')}</button><button class="open" data-a="editPlace" data-v="${p.id}"><span>${p.time ? `<time>${p.time}</time>` : ''}${esc(p.name)}</span></button></li>`).join('')}</ul></section>` : ''}
-  <div class="quick"><button data-a="addMoney">쓴 돈 적기</button>${ps.length ? '<button data-a="addToday">장소 추가</button>' : ''}${land() ? '<button data-a="tab" data-v="ready">현지어 보기</button>' : ''}</div>`;
+  <div class="quick"><button data-a="addMoney">쓴 돈 적기</button>${ps.length ? '<button data-a="addToday">장소 추가</button>' : ''}${land() ? '<button data-a="tab" data-v="ready">현지어 보기</button>' : ''}${aiOn && !inKorea(trip.places.find(has) || trip.dest) ? '<button data-a="ai" data-v="menu">메뉴판 읽기</button>' : ''}</div>`;
   const rail = $('.rail'); if (rail) requestAnimationFrame(() => requestAnimationFrame(() => rail.style.setProperty('--at', at)));
   railAt = at;
 }
