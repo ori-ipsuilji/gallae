@@ -35,6 +35,7 @@ small,.small{font-size:15px;font-weight:400;color:var(--mute)}.err{color:#b42318
 .new{background:#ffef9f;border-radius:5px;padding:0 4px}
 .menu li{border-top:1px solid var(--line)}.menu button{width:100%;background:none;justify-content:space-between;text-align:left;padding:12px 4px;border-radius:8px}.menu button:hover{background:#fff8e0}.menu span,.menu small{display:block}.menu i{font-style:normal;font-size:14px;font-weight:400;background:#ffe0d2;border-radius:99px;padding:2px 9px;display:inline-block;margin:4px 4px 0 0}.menu .amt{white-space:nowrap}
 .big{background:var(--ink);color:#fff;border-radius:18px;padding:26px 20px;text-align:center}.big b{display:block;font-size:clamp(30px,7vw,48px);line-height:1.3}.big small{color:#d5dcf0}
+.grp{width:100%;display:grid;gap:6px}.grp>b{font-size:15px;color:var(--mute)}.grp>div{display:flex;flex-wrap:wrap;gap:8px}.days .chg{display:flex;gap:10px;align-items:flex-start}.chg i{flex:none;font-style:normal;font-size:14px;font-weight:700;background:#e6eaf3;border-radius:99px;padding:2px 10px}.chg .add{background:#ffe36e}.chg .off{background:#ffe0d2}.chg s{color:var(--mute)}.chg small{display:block}summary{cursor:pointer;min-height:44px;padding:9px 0;font-weight:600}
 .list li{padding:8px 0;border-top:1px solid var(--line)}
 #out{scroll-margin-top:16px}
 @media(max-width:520px){main{padding-inline:12px}.card{padding:20px 16px;border-radius:22px}.acts>*{flex:1 1 auto}}
@@ -67,7 +68,8 @@ const K = {
   pack: { name: '준비물 챙기기', does: '여행지, 계절, 일정에 맞는 준비물을 골라줘요.', need: true, btn: '챙겨줘', free: true, ex: () => ['아이랑 가요', '짐은 기내용 가방 하나만', '수영도 할 거예요'], rule: `지금 일정의 여행지, 날짜(계절), 장소, 여행 일수를 보고 준비물을 골라. 여권, 충전기, 세면도구처럼 누구나 챙기는 기본은 빼고, 이 여행이라서 필요한 것만 6~14개. item은 12자 안팎, why는 왜 필요한지 짧게. 비자나 입국 규정은 단정하지 말고 "확인하기"로 적어.\n모양: {"note":"","items":[{"item":"","why":""}]}` },
 };
 const ERR = { not_granted: 'Claude를 쓰도록 허용해야 부탁할 수 있어요. 페이지를 새로 열고 허용을 눌러주세요.', sampling_disabled: '이 계정에서는 Claude를 쓸 수 없어요.', rate_limited: 'Claude 사용량을 다 썼거나 너무 자주 눌렀어요. 잠시 뒤 다시 해주세요.', session_expired: 'Claude에 다시 로그인해 주세요.', image_rejected: '이 사진은 읽을 수 없어요. 다른 사진으로 해주세요.', images_unavailable: '여기서는 사진을 보낼 수 없어요. 브라우저에서 claude.ai로 열어보세요.', refused: '이 부탁은 들어드릴 수 없어요. 다르게 적어주세요.', invalid_json: '답이 중간에 끊겼어요. 다시 눌러보거나 일수를 줄여주세요.', prompt_too_large: '글이 너무 길어요. 나눠서 붙여주세요.' };
-const st = { kind: 'plan', text: {}, code: '', res: {} }; let sample, ready = false, images = false, ctl = null, turn = 0;
+const GROUPS = [['글로 적어서', ['plan', 'edit', 'paste', 'pack', 'talk']], ['사진을 찍어서', ['receipt', 'menu']]];
+const st = { prev: null, kind: 'plan', text: {}, code: '', res: {} }; let sample, ready = false, images = false, ctl = null, turn = 0;
 const pack = o => LZString.compressToEncodedURIComponent(JSON.stringify(o)).replace(/\+/g, '_');
 /* 갈래에서 복사한 일정: 갈래일정:글자들 */
 const trip = () => { const m = /갈래일정:([A-Za-z0-9_$-]+)/.exec(st.code); if (!m) return null; try { const t = JSON.parse(LZString.decompressFromEncodedURIComponent(m[1].replace(/_/g, '+'))); return t && Array.isArray(t.p) && t.n > 0 ? t : null; } catch { return null; } };
@@ -75,17 +77,33 @@ const asText = t => JSON.stringify({ dest: t.d || t.t, days: t.n, start: t.s, pl
 const exHtml = list => `<div class="exs" role="group" aria-label="눌러서 쓰는 예시">${list.map(x => `<button type="button" data-ex>${esc(x)}</button>`).join('')}</div>`;
 function tripBox() { const t = trip(); return t ? `<div class="trip"><b>${esc(t.t)}</b> · ${t.n}일 · 장소 ${t.p.length}곳 <button type="button" data-drop>다른 여행</button></div>` : `<label>갈래 일정<textarea id="code" rows="2" placeholder="갈래일정:…"></textarea><small>갈래에서 여행을 열고 일정 위의 <b>AI에게 맡기기</b>를 누르면 복사돼요. 여기에 붙여넣으세요.</small></label>`; }
 function draw() {
-  const k = K[st.kind]; $('#tabs').innerHTML = Object.entries(K).map(([v, x]) => `<button type="button" data-k="${v}" aria-pressed="${v === st.kind}">${x.name}</button>`).join('');
+  const k = K[st.kind]; $('#tabs').innerHTML = GROUPS.map(([g, ks]) => `<div class="grp"><b>${g}</b><div>${ks.map(v => `<button type="button" data-k="${v}" aria-pressed="${v === st.kind}">${K[v].name}</button>`).join('')}</div></div>`).join('');
   $('#form').innerHTML = `<div style="display:grid;gap:14px"><p>${k.does}</p>${k.need ? tripBox() : ''}${k.photo ? `<div class="snap"><label class="btn main">사진 찍기<input id="cam" type="file" accept="image/*" capture="environment"></label><label class="btn sun">앨범에서 고르기<input id="album" type="file" accept="image/*"></label></div><small>${k.tip}</small>` : `<label>${k.free ? '더 알려줄 것 (안 적어도 돼요)' : '부탁할 내용'}<textarea id="ask" rows="${k.rows || 3}" placeholder="${esc(k.rows ? '여기에 글을 붙여넣으세요' : k.ex(trip())[0])}">${esc(st.text[st.kind] || '')}</textarea></label>${exHtml(k.ex(trip()))}`}<p class="err" role="alert"></p>${k.photo ? '' : `<div class="acts"><button class="main">${k.btn}</button></div>`}</div>`;
   show();
 }
 const say = m => { const e = $('#form .err'); if (e) e.textContent = m; };
 const li = (p, isNew) => `<li><span>${p.time ? `<b>${esc(p.time)}</b> ` : ''}<span style="display:inline"${isNew ? ' class="new"' : ''}>${esc(p.name)}</span></span>${p.memo ? `<small>${esc(p.memo)}</small>` : ''}</li>`;
 const send = (data, label) => { const url = APP + '#a=' + pack(data); return `<div class="acts"><button type="button" data-copy="${esc(url)}">링크 복사</button><a class="btn main" target="_blank" rel="noopener" href="${esc(url)}">${label}</a></div><p class="small">${['plan', 'edit', 'paste'].includes(data.k) ? '지도에 정말 있는 곳인지는 갈래가 확인해요. ' : ''}갈래를 쓰던 브라우저에서 열어주세요. 다른 곳에서 열리면 링크를 복사해서 붙여넣으면 돼요.</p>`; };
+function editChanges(t, days) {
+  const was = t.p.map(p => ({ id: p[0], d: p[1], name: p[2], time: p[4] || '' })), by = new Map(was.map(p => [p.id, p])), hit = new Set(days.map(x => x.day - 1)), seen = new Set();
+  const now = days.flatMap(x => arr(x.places).map(p => { const o = by.get(p.ref), d = x.day - 1; if (!o) return { d, name: p.name, time: p.time || '' }; if (seen.has(o.id)) return null; seen.add(o.id); return { d, name: o.name, time: p.time || (o.d === d ? o.time : '') }; })).filter(Boolean);
+  return changes(was.filter(p => hit.has(p.d) || seen.has(p.id)), now);
+}
 const tid = () => trip()?.i || '';
+/* 고치기 전과 후를 견줘서 바뀐 곳만 뽑습니다. 장소는 {d: 날, name, time} */
+const key = s => String(s ?? '').replace(/\s/g, '').toLowerCase(), dayName = d => d < 0 ? '찜한 곳' : d + 1 + '일차';
+const flatPlan = r => arr(r?.days).flatMap((x, d) => arr(x.places).map(p => ({ d, name: p.name, time: p.time || '' })));
+function changes(was, now) {
+  const left = was.map(p => ({ ...p })), take = f => { const i = left.findIndex(f); return i < 0 ? null : left.splice(i, 1)[0]; }, same = now.map(p => take(o => key(o.name) === key(p.name) && o.d === p.d)), out = [];
+  now.forEach((p, i) => { const o = same[i] || take(o => key(o.name) === key(p.name)); if (!o) out.push({ d: p.d, t: '새로', name: p.name, memo: p.time }); else if (o.d !== p.d) out.push({ d: p.d, t: '옮김', name: p.name, memo: dayName(o.d) + '에서 ' + dayName(p.d) + '로' }); else if (o.time !== p.time) out.push({ d: p.d, t: '시간', name: p.name, memo: (o.time || '시간 없음') + ' → ' + (p.time || '시간 없음') }); });
+  left.forEach(o => out.push({ d: o.d, t: '뺌', name: o.name, memo: '' }));
+  for (const d of new Set(now.map(p => p.d))) { const f = l => l.filter(p => p.d === d).map(p => key(p.name)).join(); if (f(was) !== f(now) && !out.some(c => c.d === d || c.t === '옮김')) out.push({ d, t: '순서', name: '도는 순서를 바꿨어요', memo: now.filter(p => p.d === d).map(p => p.name).join(' → ') }); }
+  return out.sort((a, b) => a.d - b.d);
+}
+const whole = (list, label, html) => !list ? html : `${list.length ? `<ol class="days">${[...new Set(list.map(c => c.d))].map(d => `<li style="--c:${C[Math.max(d, 0) % 7]}"><b>${dayName(d)}</b><ul>${list.filter(c => c.d === d).map(c => `<li class="chg"><i class="${c.t === '뺌' ? 'off' : c.t === '새로' ? 'add' : ''}">${c.t}</i><span>${c.t === '뺌' ? `<s>${esc(c.name)}</s>` : esc(c.name)}${c.memo ? `<small>${esc(c.memo)}</small>` : ''}</span></li>`).join('')}</ul></li>`).join('')}</ol>` : '<p>장소와 시간은 바뀐 게 없어요. 조금 더 자세히 부탁해 보세요.</p>'}<details><summary>${label}</summary>${html}</details>`;
 const VIEW = {
-  plan(r) { const d = arr(r.days); if (!d.length) return `<p>${esc(r.note || '어디로 며칠 가는지 조금 더 적어주세요.')}</p>`; return `<h2>${esc(r.title)}</h2>${r.note ? `<p>${esc(r.note)}</p>` : ''}<ol class="days">${d.map((x, i) => `<li style="--c:${C[i % 7]}"><b>${i + 1}일차 ${esc(x.theme)}</b><ul>${arr(x.places).map(p => li(p)).join('')}</ul></li>`).join('')}</ol>${send({ k: 'plan', r }, '갈래에서 시작하기')}<form id="more" novalidate><label>마음에 안 드는 곳이 있나요?<textarea id="again" rows="2" placeholder="2일차는 좀 더 여유 있게"></textarea></label><div class="acts" style="margin-top:8px"><button class="sun">이어서 고치기</button></div></form>`; },
-  edit(r) { const d = arr(r.days), t = trip(), name = new Map(arr(t?.p).map(p => [p[0], p[2]])); if (!d.length) return `<p>${esc(r.summary || '무엇을 바꿀지 조금 더 자세히 적어주세요.')}</p>`; return `<h2>이렇게 바꿔봤어요</h2><p>${esc(r.summary)}</p><ol class="days">${d.map(x => `<li style="--c:${C[(x.day - 1) % 7] || C[0]}"><b>${esc(x.day)}일차</b><ul>${arr(x.places).map(p => name.has(p.ref) ? li({ ...p, name: name.get(p.ref), memo: '' }) : li(p, 1)).join('')}</ul></li>`).join('')}</ol>${send({ k: 'edit', i: tid(), r }, '갈래에서 확인하고 바꾸기')}`; },
+  plan(r) { const d = arr(r.days); if (!d.length) return `<p>${esc(r.note || '어디로 며칠 가는지 조금 더 적어주세요.')}</p>`; return `<h2>${st.prev ? '바뀐 것만 모았어요' : esc(r.title)}</h2>${r.note ? `<p>${esc(r.note)}</p>` : ''}${whole(st.prev && changes(flatPlan(st.prev), flatPlan(r)), '전체 일정 보기', `<ol class="days">${d.map((x, i) => `<li style="--c:${C[i % 7]}"><b>${i + 1}일차 ${esc(x.theme)}</b><ul>${arr(x.places).map(p => li(p)).join('')}</ul></li>`).join('')}</ol>`)}${send({ k: 'plan', r }, '갈래에서 시작하기')}<form id="more" novalidate><label>마음에 안 드는 곳이 있나요?<textarea id="again" rows="2" placeholder="2일차는 좀 더 여유 있게"></textarea></label><div class="acts" style="margin-top:8px"><button class="sun">이어서 고치기</button></div></form>`; },
+  edit(r) { const d = arr(r.days), t = trip(), name = new Map(arr(t?.p).map(p => [p[0], p[2]])); if (!d.length) return `<p>${esc(r.summary || '무엇을 바꿀지 조금 더 자세히 적어주세요.')}</p>`; return `<h2>이렇게 바꿔봤어요</h2><p>${esc(r.summary)}</p>${whole(t && editChanges(t, d), '바뀐 날 전체 보기', `<ol class="days">${d.map(x => `<li style="--c:${C[(x.day - 1) % 7] || C[0]}"><b>${esc(x.day)}일차</b><ul>${arr(x.places).map(p => name.has(p.ref) ? li({ ...p, name: name.get(p.ref), memo: '' }) : li(p, 1)).join('')}</ul></li>`).join('')}</ol>`)}${send({ k: 'edit', i: tid(), r }, '갈래에서 확인하고 바꾸기')}`; },
   paste(r) { const p = arr(r.places); if (!p.length) return `<p>${esc(r.note || '글에서 장소를 찾지 못했어요.')}</p>`; return `<h2>장소 ${p.length}곳을 찾았어요</h2><ul class="list">${p.map(x => li(x)).join('')}</ul>${send({ k: 'paste', i: tid(), r }, '갈래에 담기')}`; },
   receipt(r) { if (!(r.total > 0)) return `<p>${esc(r.note || '금액을 읽지 못했어요. 금액이 보이게 다시 찍어주세요.')}</p>`; return `<h2>${esc(r.title)}</h2><div class="big"><b>${esc(Number(r.total).toLocaleString('ko-KR'))} ${esc(r.currency)}</b></div><ul class="list">${arr(r.lines).map(x => `<li>${esc(x)}</li>`).join('')}</ul>${r.note ? `<p>${esc(r.note)}</p>` : ''}${send({ k: 'receipt', i: tid(), r: { title: r.title, total: r.total, currency: r.currency, cat: r.cat } }, '갈래 가계부에 적기')}`; },
   menu(r) { const m = arr(r.items); if (!m.length) return `<p>${esc(r.note || '메뉴를 읽지 못했어요. 글자가 또렷하게 다시 찍어주세요.')}</p>`; return `<div class="big" id="big" hidden></div><h2>메뉴 ${m.length}개</h2>${r.pick ? `<p>${esc(r.pick)}</p>` : ''}<ul class="menu">${m.map((x, i) => `<li><button type="button" data-m="${i}"><span><span>${esc(x.name)}</span><small>${esc(x.desc)}</small>${arr(x.tags).filter(Boolean).map(t => `<i>${esc(t)}</i>`).join('')}</span><span class="amt">${esc(x.price)}</span></button></li>`).join('')}</ul><p class="small">사진만 보고 읽어서 재료가 틀릴 수 있어요. <b>알레르기가 있으면 꼭 직원에게 물어보세요.</b></p>`; },
@@ -93,14 +111,14 @@ const VIEW = {
   pack(r) { const p = arr(r.items); if (!p.length) return `<p>${esc(r.note || '준비물을 고르지 못했어요.')}</p>`; return `<h2>이것도 챙기세요</h2><ul class="list">${p.map(x => `<li><b>${esc(x.item)}</b><br><small>${esc(x.why)}</small></li>`).join('')}</ul>${send({ k: 'pack', i: tid(), r: { items: p.map(x => x.item) } }, '갈래 준비물에 넣기')}`; },
 };
 function show() { const o = $('#out'), r = st.res[st.kind]; o.hidden = !r; o.style.cssText = r ? 'display:grid;gap:14px;border-top:2px solid var(--line);padding-top:18px' : ''; o.innerHTML = r ? VIEW[st.kind](r) : ''; }
-async function run(kind, prompt, opts) {
+async function run(kind, prompt, opts, prev = null) {
   const me = ++turn, o = $('#out'); ctl = new AbortController(); document.body.classList.add('busy');
-  const busy = [...$('#form').querySelectorAll('button,input'), ...$('#tabs').children]; busy.forEach(b => { b.disabled = true; }); say('');
+  const busy = [...$('#form').querySelectorAll('button,input'), ...$('#tabs').querySelectorAll('button')]; busy.forEach(b => { b.disabled = true; }); say('');
   o.hidden = false; o.style.cssText = 'display:grid;gap:12px;border-top:2px solid var(--line);padding-top:18px'; o.innerHTML = '<p id="wait"><b>Claude가 생각하고 있어요</b><br><small>처음에는 허용할지 물어봐요. 일정은 1분쯤 걸릴 수 있어요.</small></p><div class="acts"><button type="button" data-stop>그만두기</button></div>'; o.scrollIntoView({ block: 'nearest' });
   let msg = '';
   try {
     const r = await sample.json(`${BASE}\n\n할 일: ${K[kind].rule}\n\n오늘은 ${today()}.\n${prompt}`, { signal: ctl.signal, cache: false, modelTier: ['plan', 'edit'].includes(kind) ? 'default' : kind === 'talk' ? 'quick' : 'default', onText: ({ text }) => { const n = (text.match(/"(?:name|item)"\s*:/g) || []).length; if (me === turn && n && $('#wait b')) $('#wait b').textContent = `적고 있어요. 지금까지 ${n}개`; }, ...opts });
-    if (!r || typeof r !== 'object' || Array.isArray(r)) throw { code: 'invalid_json' }; st.res[kind] = r;
+    if (!r || typeof r !== 'object' || Array.isArray(r)) throw { code: 'invalid_json' }; st.res[kind] = r; if (kind === 'plan') st.prev = arr(r.days).length ? prev : null;
   } catch (e) { if (e?.code !== 'cancelled') msg = ERR[e?.code] || 'Claude와 연결이 끊겼어요. 잠시 뒤 다시 눌러주세요.'; }
   if (me !== turn) return; document.body.classList.remove('busy'); draw(); if (msg) say(msg); else if (st.res[kind]) $('#out').scrollIntoView({ block: 'start' });
 }
@@ -117,7 +135,7 @@ $('#form').onchange = async e => {
   run(st.kind, '첨부한 사진을 읽어줘.', { images: [b] });
 };
 document.addEventListener('input', e => { if (e.target.id === 'ask') st.text[st.kind] = e.target.value; if (e.target.id === 'code') { st.code = e.target.value; if (trip()) draw(); else if (e.target.value.trim().length > 20) say('갈래 일정이 아니거나 중간에 잘렸어요. 다시 복사해 주세요.'); } });
-document.addEventListener('submit', e => { if (e.target.id !== 'more') return; e.preventDefault(); const q = $('#again').value.trim(); if (!q) return $('#again').focus(); if (ok()) run('plan', `<지금_일정>${JSON.stringify(st.res.plan)}</지금_일정>\n<부탁>\n위 일정을 이렇게 고쳐줘. 말하지 않은 것은 그대로 두고 전체 일정을 다시 적어줘: ${q}\n</부탁>`); });
+document.addEventListener('submit', e => { if (e.target.id !== 'more') return; e.preventDefault(); const q = $('#again').value.trim(); if (!q) return $('#again').focus(); if (ok()) run('plan', `<지금_일정>${JSON.stringify(st.res.plan)}</지금_일정>\n<부탁>\n위 일정을 이렇게 고쳐줘. 말하지 않은 것은 장소 이름과 시간까지 글자 그대로 두고 전체 일정을 다시 적어줘. note에는 무엇을 왜 바꿨는지 한 문장으로 적어줘: ${q}\n</부탁>`, {}, st.res.plan); });
 document.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.k) { st.kind = b.dataset.k; draw(); $(`[data-k=${st.kind}]`).focus(); }
@@ -127,8 +145,8 @@ document.addEventListener('click', async e => {
   else if (b.dataset.m) { const x = arr(st.res.menu?.items)[b.dataset.m], g = $('#big'); g.innerHTML = `<b>${esc(x.local)}</b><small>${esc(x.name)} ${esc(x.price)}</small>`; g.hidden = false; g.scrollIntoView({ block: 'center' }); }
   else if (b.dataset.copy) { const old = b.textContent; try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = '복사했어요'; } catch { b.textContent = '복사하지 못했어요'; } setTimeout(() => { b.textContent = old; }, 2000); }
 });
-const hot = window.claude?.hot; hot?.snapshot?.(() => ({ kind: st.kind, text: st.text, code: st.code, res: st.res }));
-const boot = d => { if (d && K[d.kind]) Object.assign(st, { kind: d.kind, text: d.text || {}, code: d.code || '', res: d.res || {} }); draw(); };
+const hot = window.claude?.hot; hot?.snapshot?.(() => ({ prev: st.prev, kind: st.kind, text: st.text, code: st.code, res: st.res }));
+const boot = d => { if (d && K[d.kind]) Object.assign(st, { prev: d.prev || null, kind: d.kind, text: d.text || {}, code: d.code || '', res: d.res || {} }); draw(); };
 if (hot?.ready) hot.ready(boot); else boot(hot?.data);
 (async () => { try { sample = await window.claude?.use('sample'); images = !!(await sample?.limits?.().catch(() => null))?.images; } catch { } ready = true; })();
 }
