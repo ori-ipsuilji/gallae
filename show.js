@@ -129,7 +129,7 @@ const eye = 'IntersectionObserver' in window ? new IntersectionObserver(es => es
 }), { rootMargin: '0px 0px -6% 0px' }) : null;
 function watch(root = app) {
   if (root === app) eye?.disconnect();
-  root.querySelectorAll('.sky,.night,.scard,.trip,.how,.sh').forEach((el, i) => {
+  root.querySelectorAll('.sky,.night,.scard,.trip,.how,.sh,.booth,.tickets').forEach((el, i) => {
     const k = el.dataset.v || el.getAttribute('href') || el.className.split(' ')[0]; el.dataset.k = k;
     if (shown.has(k) || !eye) el.classList.add('in'); if (!eye) el.classList.add('vis');
     el.style.setProperty('--i', i % 4); eye?.observe(el);
