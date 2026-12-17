@@ -140,6 +140,7 @@ function route() {
   const h = location.hash;
   afterClose = null; closeDlg();
   if (h.startsWith('#s=')) { const raw = h.slice(3); history.replaceState(null, '', location.pathname); trip = null; render(); return receive(raw); }
+  if (h.startsWith('#a=') || h === '#ai') { history.replaceState(null, '', location.pathname); trip = null; render(); if (h !== '#ai') return fromAi(h.slice(3)); setFlag('gallae.ai', '1'); return; }
   const id = h.startsWith('#t=') ? h.slice(3) : '';
   const next = trips.find(t => t.id === id) || null;
   if (id && !next) { history.replaceState(null, '', location.pathname); trip = null; render(); return openDlg('이 여행은 여기에 없어요', '<p>여행은 만든 사람의 브라우저에만 저장돼요. 주소창의 주소를 받았다면, 보낸 사람에게 갈래의 <b>보내기</b> 버튼으로 다시 보내달라고 해주세요.</p><p class="small mute">내가 만든 여행이라면 만들 때 쓴 브라우저에서 열어보세요.</p><div class="acts"><button type="button" class="main" data-a="close">확인</button></div>'); }
@@ -740,7 +741,7 @@ const ACT = {
   arrange: () => { closeDlg(); arrangeDlg(); }, visit, addToday: () => placeDlg({ day: todayIdx() }), down: () => scrollTo({ top: $('.sky').offsetHeight - 40, behavior: calm.matches ? 'auto' : 'smooth' }), guide: guideDlg, recs: () => overPlace(() => recsDlg()), swap: v => swapDlg(+v), tour, image: imageAct,
   say: v => { const x = LANDS[land()].say[v]; showBig(x[0], x[1], x[2]); }, big2: v => { const p = trip.places.find(x => x.id === v); overPlace(() => showBig(p.name, p.loc)); },
   taste: v => { want.has(v) ? want.delete(v) : want.add(v); printTickets(0); }, span: v => { span2 = v; printTickets(0); }, reroll: () => printTickets(turnNo + 1), pick: pickPlace, allTrips: toggleAll,
-  ask: v => askDlg(v),
+  ask: v => askDlg(v), toai: toAi,
   home: () => go(''), close: closeDlg, newTrip: () => tripDlg(), editTrip: () => tripDlg(trip), restore, share: shareDlg,
   backup: () => download('갈래 백업 ' + today(), { app: 'gallae', trips }),
   file: () => { const m = dlg.querySelector('[name=m]').checked, o = dlg.querySelector('[name=o]').checked, t = clone(trip); t.checks = []; if (!m) t.expenses = []; if (!o) t.notes = []; download(trip.title, { app: 'gallae', money: m, notes: o, trips: [t] }); },

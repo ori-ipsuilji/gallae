@@ -92,7 +92,7 @@ const ASKS = {
 };
 const askTabs = k => k === 'plan' ? '' : `<div class="chips aitabs" role="group" aria-label="무엇을 부탁할까요">${['edit', 'paste'].map(x => `<button type="button" data-a="ask" data-v="${x}" aria-pressed="${x === k}">${ASKS[x].name}</button>`).join('')}</div>`;
 function askDlg(kind, text = '', run = false) {
-  const K = ASKS[kind], f = openDlg(kind === 'plan' ? '말로 일정 짜기' : '말로 부탁하기', `${askTabs(kind)}<p>${K.does}</p><label class="f"><span class="sr">부탁할 내용</span><textarea name="ask" rows="${kind === 'paste' ? 6 : 3}" placeholder="${esc(K.hold)}">${esc(text)}</textarea></label>${exs('ask', K.ex(), '눌러서 써보세요')}<p class="err" role="alert"></p><div class="acts"><button class="main">${K.ask}</button></div>`, async (d, err) => {
+  const K = ASKS[kind], f = openDlg(kind === 'plan' ? '말로 일정 짜기' : '말로 부탁하기', `${askTabs(kind)}<p>${K.does}</p><label class="f"><span class="sr">부탁할 내용</span><textarea name="ask" rows="${kind === 'paste' ? 6 : 3}" placeholder="${esc(K.hold)}">${esc(text)}</textarea></label>${exs('ask', K.ex(), '눌러서 써보세요')}<p class="err" role="alert"></p><div class="acts"><button class="main">${K.ask}</button></div>${aiBox(kind)}`, async (d, err) => {
     const t = d.get('ask').trim(); if (!t) { err('부탁할 내용을 적어주세요. 예시를 눌러도 돼요.'); return f.elements.ask.focus(); }
     if (t.length > K.max) return err(`${K.max.toLocaleString('ko-KR')}자까지 읽을 수 있어요. 나눠서 붙여주세요.`);
     if ($('.aiwait', f)) return;
@@ -188,5 +188,5 @@ async function locate(name, near) {
 }
 
 /* ---------- 화면에 붙이는 부분 ---------- */
-const askHome = () => `<form class="aihome" data-f="askhome"><div><h2>말로 적으면 일정이 나와요</h2><p>어디로, 며칠, 누구랑 가는지 편하게 적어주세요.</p></div><div class="askrow"><textarea name="ask" rows="2" maxlength="600" placeholder="${PLAN_EX[0]}" aria-label="가고 싶은 여행"></textarea><button>일정 짜줘</button></div>${exs('ask', PLAN_EX, '눌러서 써보세요')}</form>`;
+const askHome = () => `<form class="aihome" data-f="askhome"><div><h2>말로 적으면 일정이 나와요</h2><p>어디로, 며칠, 누구랑 가는지 편하게 적어주세요.</p></div><div class="askrow"><textarea name="ask" rows="2" maxlength="600" placeholder="${PLAN_EX[0]}" aria-label="가고 싶은 여행"></textarea><button>일정 짜줘</button></div>${exs('ask', PLAN_EX, '눌러서 써보세요')}${aiBox('plan')}</form>`;
 const askBar = () => isPast(trip) || !(trip.dest.name || regionIn(trip.title) || trip.places.length) ? '' : `<button class="aibar" data-a="ask" data-v="edit"><span class="spark" aria-hidden="true"></span><span><b>말로 부탁하기</b><small>예: ${esc(editEx()[0])}</small></span></button>`;

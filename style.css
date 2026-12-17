@@ -423,3 +423,5 @@ form.inline:has(.exs){flex-wrap:wrap}form.inline:has(.exs)>input{flex:1;width:au
 @media(max-width:560px){.aihome{padding:20px 16px;border-radius:20px;margin-top:34px}.askrow{flex-direction:column}.askrow button{min-height:50px}}
 .heard{display:flex;flex-wrap:wrap;gap:6px}.heard i{font-style:normal;font-weight:600;font-size:15px;background:#ffe27a;border-radius:99px;padding:4px 12px}
 .aihome{margin-bottom:0}
+.toai{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:14px;margin-top:4px;font-size:15px}.aihome .toai{border-color:#d9b63a}.toai .btn,.toai button{background:#ffe0d2}.toai .btn:hover,.toai button:hover{background:#ffcdb8}.btn.main{background:var(--ink);color:#fff}.btn.main:hover{background:#2b3760}
+.readnote{background:#fff3c4;border-radius:14px;padding:12px 15px;font-size:15px}
