@@ -35,7 +35,7 @@ small,.small{font-size:15px;font-weight:400;color:var(--mute)}.err{color:#b42318
 .new{background:#ffef9f;border-radius:5px;padding:0 4px}
 .menu li{border-top:1px solid var(--line)}.menu button{width:100%;background:none;justify-content:space-between;text-align:left;padding:12px 4px;border-radius:8px}.menu button:hover{background:#fff8e0}.menu span,.menu small{display:block}.menu i{font-style:normal;font-size:14px;font-weight:400;background:#ffe0d2;border-radius:99px;padding:2px 9px;display:inline-block;margin:4px 4px 0 0}.menu .amt{white-space:nowrap}
 .big{background:var(--ink);color:#fff;border-radius:18px;padding:26px 20px;text-align:center}.big b{display:block;font-size:clamp(30px,7vw,48px);line-height:1.3}.big small{color:#d5dcf0}
-.grp{width:100%;display:grid;gap:6px}.grp>b{font-size:15px;color:var(--mute)}.grp>div{display:flex;flex-wrap:wrap;gap:8px}.days .chg{display:flex;gap:10px;align-items:flex-start}.chg i{flex:none;font-style:normal;font-size:14px;font-weight:700;background:#e6eaf3;border-radius:99px;padding:2px 10px}.chg .add{background:#ffe36e}.chg .off{background:#ffe0d2}.chg s{color:var(--mute)}.chg small{display:block}summary{cursor:pointer;min-height:44px;padding:9px 0;font-weight:600}
+.grp{width:100%;display:grid;gap:6px}.grp>b{font-size:15px;color:var(--mute)}.grp>div{display:flex;flex-wrap:wrap;gap:8px}.days .chg{background:#e1ecff;border-radius:10px;padding:7px 11px;color:#164fae}.days .chg b,.chg small{color:#164fae}.tag{font-style:normal;font-size:14px;font-weight:700;background:#1f63d6;color:#fff;border-radius:99px;padding:1px 9px}.key{font-weight:600;color:#164fae}
 .list li{padding:8px 0;border-top:1px solid var(--line)}
 #out{scroll-margin-top:16px}
 @media(max-width:520px){main{padding-inline:12px}.card{padding:20px 16px;border-radius:22px}.acts>*{flex:1 1 auto}}
@@ -84,26 +84,33 @@ function draw() {
 const say = m => { const e = $('#form .err'); if (e) e.textContent = m; };
 const li = (p, isNew) => `<li><span>${p.time ? `<b>${esc(p.time)}</b> ` : ''}<span style="display:inline"${isNew ? ' class="new"' : ''}>${esc(p.name)}</span></span>${p.memo ? `<small>${esc(p.memo)}</small>` : ''}</li>`;
 const send = (data, label) => { const url = APP + '#a=' + pack(data); return `<div class="acts"><button type="button" data-copy="${esc(url)}">링크 복사</button><a class="btn main" target="_blank" rel="noopener" href="${esc(url)}">${label}</a></div><p class="small">${['plan', 'edit', 'paste'].includes(data.k) ? '지도에 정말 있는 곳인지는 갈래가 확인해요. ' : ''}갈래를 쓰던 브라우저에서 열어주세요. 다른 곳에서 열리면 링크를 복사해서 붙여넣으면 돼요.</p>`; };
-function editChanges(t, days) {
-  const was = t.p.map(p => ({ id: p[0], d: p[1], name: p[2], time: p[4] || '' })), by = new Map(was.map(p => [p.id, p])), hit = new Set(days.map(x => x.day - 1)), seen = new Set();
-  const now = days.flatMap(x => arr(x.places).map(p => { const o = by.get(p.ref), d = x.day - 1; if (!o) return { d, name: p.name, time: p.time || '' }; if (seen.has(o.id)) return null; seen.add(o.id); return { d, name: o.name, time: p.time || (o.d === d ? o.time : '') }; })).filter(Boolean);
-  return changes(was.filter(p => hit.has(p.d) || seen.has(p.id)), now);
-}
 const tid = () => trip()?.i || '';
-/* 고치기 전과 후를 견줘서 바뀐 곳만 뽑습니다. 장소는 {d: 날, name, time} */
+/* 일정 전체를 그리고, 고치기 전(was)이 있으면 바뀐 곳만 파랗게 표시합니다. 장소는 {d: 날, name, time, memo} */
 const key = s => String(s ?? '').replace(/\s/g, '').toLowerCase(), dayName = d => d < 0 ? '찜한 곳' : d + 1 + '일차';
-const flatPlan = r => arr(r?.days).flatMap((x, d) => arr(x.places).map(p => ({ d, name: p.name, time: p.time || '' })));
-function changes(was, now) {
-  const left = was.map(p => ({ ...p })), take = f => { const i = left.findIndex(f); return i < 0 ? null : left.splice(i, 1)[0]; }, same = now.map(p => take(o => key(o.name) === key(p.name) && o.d === p.d)), out = [];
-  now.forEach((p, i) => { const o = same[i] || take(o => key(o.name) === key(p.name)); if (!o) out.push({ d: p.d, t: '새로', name: p.name, memo: p.time }); else if (o.d !== p.d) out.push({ d: p.d, t: '옮김', name: p.name, memo: dayName(o.d) + '에서 ' + dayName(p.d) + '로' }); else if (o.time !== p.time) out.push({ d: p.d, t: '시간', name: p.name, memo: (o.time || '시간 없음') + ' → ' + (p.time || '시간 없음') }); });
-  left.forEach(o => out.push({ d: o.d, t: '뺌', name: o.name, memo: '' }));
-  for (const d of new Set(now.map(p => p.d))) { const f = l => l.filter(p => p.d === d).map(p => key(p.name)).join(); if (f(was) !== f(now) && !out.some(c => c.d === d || c.t === '옮김')) out.push({ d, t: '순서', name: '도는 순서를 바꿨어요', memo: now.filter(p => p.d === d).map(p => p.name).join(' → ') }); }
-  return out.sort((a, b) => a.d - b.d);
+const flatPlan = r => arr(r?.days).flatMap((x, d) => arr(x.places).map(p => ({ d, name: p.name, time: p.time || '', memo: p.memo })));
+function board(was, now, heads) {
+  const left = (was || []).map(p => ({ ...p })), take = f => { const i = left.findIndex(f); return i < 0 ? null : left.splice(i, 1)[0]; }, mark = new Map(); let n = 0;
+  if (was) {
+    const same = now.map(p => take(o => key(o.name) === key(p.name) && o.d === p.d));
+    now.forEach((p, i) => { const o = same[i] || take(o => key(o.name) === key(p.name)); if (!o) mark.set(p, ['새로', '']); else if (o.d !== p.d) mark.set(p, ['옮김', dayName(o.d) + '에서 왔어요']); else if (o.time !== p.time) mark.set(p, ['시간', (o.time || '시간 없음') + ' → ' + (p.time || '시간 없음')]); });
+    n = mark.size + left.length;
+  }
+  const days = heads.map((h, d) => {
+    const list = now.filter(p => p.d === d), gone = left.filter(p => p.d === d), names = l => l.map(p => key(p.name)).join(), turned = was && !gone.length && !list.some(p => ['새로', '옮김'].includes(mark.get(p)?.[0])) && list.length === was.filter(p => p.d === d).length && names(list) !== names(was.filter(p => p.d === d)); if (turned) n++;
+    return `<li style="--c:${was ? 'var(--ink)' : C[d % 7]}"><b>${dayName(d)} ${esc(h)}</b>${turned ? ' <i class="tag">순서 바뀜</i>' : ''}<ul>${list.map(p => { const m = mark.get(p); return m ? `<li class="chg"><span><i class="tag">${m[0]}</i> ${p.time ? `<b>${esc(p.time)}</b> ` : ''}${esc(p.name)}</span>${m[1] ? `<small>${esc(m[1])}</small>` : ''}${p.memo ? `<small>${esc(p.memo)}</small>` : ''}</li>` : li(p); }).join('')}${gone.map(p => `<li class="chg"><span><i class="tag">뺌</i> <s>${esc(p.name)}</s></span></li>`).join('')}${list.length || gone.length ? '' : '<li><small>비어 있어요</small></li>'}</ul></li>`;
+  }).join('');
+  return `${was ? `<p class="key">${n ? `파란색이 바뀐 곳이에요. 모두 ${n}군데예요.` : '장소와 시간은 바뀐 게 없어요. 조금 더 자세히 부탁해 보세요.'}</p>` : ''}<ol class="days">${days}</ol>`;
 }
-const whole = (list, label, html) => !list ? html : `${list.length ? `<ol class="days">${[...new Set(list.map(c => c.d))].map(d => `<li style="--c:${C[Math.max(d, 0) % 7]}"><b>${dayName(d)}</b><ul>${list.filter(c => c.d === d).map(c => `<li class="chg"><i class="${c.t === '뺌' ? 'off' : c.t === '새로' ? 'add' : ''}">${c.t}</i><span>${c.t === '뺌' ? `<s>${esc(c.name)}</s>` : esc(c.name)}${c.memo ? `<small>${esc(c.memo)}</small>` : ''}</span></li>`).join('')}</ul></li>`).join('')}</ol>` : '<p>장소와 시간은 바뀐 게 없어요. 조금 더 자세히 부탁해 보세요.</p>'}<details><summary>${label}</summary>${html}</details>`;
+const planBoard = (r, prev) => board(prev && flatPlan(prev), flatPlan(r), Array.from({ length: Math.max(arr(r.days).length, arr(prev?.days).length) }, (_, i) => arr(r.days)[i]?.theme || ''));
+const tripPlaces = t => t.p.map(p => ({ id: p[0], d: p[1], name: p[2], time: p[4] || '' })), noHeads = t => Array(Math.min(t.n, 60)).fill('');
+function editBoard(t, days) {
+  const was = tripPlaces(t), by = new Map(was.map(p => [p.id, p])), hit = new Set(days.map(x => x.day - 1)), seen = new Set();
+  const put = days.flatMap(x => arr(x.places).map(p => { const o = by.get(p.ref), d = x.day - 1; if (!o) return { d, name: p.name, time: p.time || '', memo: p.memo }; if (seen.has(o.id)) return null; seen.add(o.id); return { d, name: o.name, time: p.time || (o.d === d ? o.time : '') }; })).filter(Boolean);
+  return board(was.filter(p => p.d >= 0 || seen.has(p.id)), [...was.filter(p => p.d >= 0 && !hit.has(p.d) && !seen.has(p.id)), ...put], noHeads(t));
+}
 const VIEW = {
-  plan(r) { const d = arr(r.days); if (!d.length) return `<p>${esc(r.note || '어디로 며칠 가는지 조금 더 적어주세요.')}</p>`; return `<h2>${st.prev ? '바뀐 것만 모았어요' : esc(r.title)}</h2>${r.note ? `<p>${esc(r.note)}</p>` : ''}${whole(st.prev && changes(flatPlan(st.prev), flatPlan(r)), '전체 일정 보기', `<ol class="days">${d.map((x, i) => `<li style="--c:${C[i % 7]}"><b>${i + 1}일차 ${esc(x.theme)}</b><ul>${arr(x.places).map(p => li(p)).join('')}</ul></li>`).join('')}</ol>`)}${send({ k: 'plan', r }, '갈래에서 시작하기')}<form id="more" novalidate><label>마음에 안 드는 곳이 있나요?<textarea id="again" rows="2" placeholder="2일차는 좀 더 여유 있게"></textarea></label><div class="acts" style="margin-top:8px"><button class="sun">이어서 고치기</button></div></form>`; },
-  edit(r) { const d = arr(r.days), t = trip(), name = new Map(arr(t?.p).map(p => [p[0], p[2]])); if (!d.length) return `<p>${esc(r.summary || '무엇을 바꿀지 조금 더 자세히 적어주세요.')}</p>`; return `<h2>이렇게 바꿔봤어요</h2><p>${esc(r.summary)}</p>${whole(t && editChanges(t, d), '바뀐 날 전체 보기', `<ol class="days">${d.map(x => `<li style="--c:${C[(x.day - 1) % 7] || C[0]}"><b>${esc(x.day)}일차</b><ul>${arr(x.places).map(p => name.has(p.ref) ? li({ ...p, name: name.get(p.ref), memo: '' }) : li(p, 1)).join('')}</ul></li>`).join('')}</ol>`)}${send({ k: 'edit', i: tid(), r }, '갈래에서 확인하고 바꾸기')}`; },
+  plan(r) { if (!arr(r.days).length) return `<p>${esc(r.note || '어디로 며칠 가는지 조금 더 적어주세요.')}</p>`; return `<h2>${esc(r.title)}</h2>${r.note ? `<p>${esc(r.note)}</p>` : ''}${planBoard(r, st.prev)}${send({ k: 'plan', r }, '갈래에서 시작하기')}<form id="more" novalidate><label>마음에 안 드는 곳이 있나요?<textarea id="again" rows="2" placeholder="2일차는 좀 더 여유 있게"></textarea></label><p class="err" role="alert"></p><div class="acts" style="margin-top:8px"><button class="sun">이어서 고치기</button></div></form>`; },
+  edit(r) { const d = arr(r.days), t = trip(); if (!d.length || !t) return `<p>${esc(r.summary || '무엇을 바꿀지 조금 더 자세히 적어주세요.')}</p>`; return `<h2>이렇게 바꿔봤어요</h2><p>${esc(r.summary)}</p>${editBoard(t, d)}${send({ k: 'edit', i: tid(), r }, '갈래에서 확인하고 바꾸기')}`; },
   paste(r) { const p = arr(r.places); if (!p.length) return `<p>${esc(r.note || '글에서 장소를 찾지 못했어요.')}</p>`; return `<h2>장소 ${p.length}곳을 찾았어요</h2><ul class="list">${p.map(x => li(x)).join('')}</ul>${send({ k: 'paste', i: tid(), r }, '갈래에 담기')}`; },
   receipt(r) { if (!(r.total > 0)) return `<p>${esc(r.note || '금액을 읽지 못했어요. 금액이 보이게 다시 찍어주세요.')}</p>`; return `<h2>${esc(r.title)}</h2><div class="big"><b>${esc(Number(r.total).toLocaleString('ko-KR'))} ${esc(r.currency)}</b></div><ul class="list">${arr(r.lines).map(x => `<li>${esc(x)}</li>`).join('')}</ul>${r.note ? `<p>${esc(r.note)}</p>` : ''}${send({ k: 'receipt', i: tid(), r: { title: r.title, total: r.total, currency: r.currency, cat: r.cat } }, '갈래 가계부에 적기')}`; },
   menu(r) { const m = arr(r.items); if (!m.length) return `<p>${esc(r.note || '메뉴를 읽지 못했어요. 글자가 또렷하게 다시 찍어주세요.')}</p>`; return `<div class="big" id="big" hidden></div><h2>메뉴 ${m.length}개</h2>${r.pick ? `<p>${esc(r.pick)}</p>` : ''}<ul class="menu">${m.map((x, i) => `<li><button type="button" data-m="${i}"><span><span>${esc(x.name)}</span><small>${esc(x.desc)}</small>${arr(x.tags).filter(Boolean).map(t => `<i>${esc(t)}</i>`).join('')}</span><span class="amt">${esc(x.price)}</span></button></li>`).join('')}</ul><p class="small">사진만 보고 읽어서 재료가 틀릴 수 있어요. <b>알레르기가 있으면 꼭 직원에게 물어보세요.</b></p>`; },
@@ -114,13 +121,13 @@ function show() { const o = $('#out'), r = st.res[st.kind]; o.hidden = !r; o.sty
 async function run(kind, prompt, opts, prev = null) {
   const me = ++turn, o = $('#out'); ctl = new AbortController(); document.body.classList.add('busy');
   const busy = [...$('#form').querySelectorAll('button,input'), ...$('#tabs').querySelectorAll('button')]; busy.forEach(b => { b.disabled = true; }); say('');
-  o.hidden = false; o.style.cssText = 'display:grid;gap:12px;border-top:2px solid var(--line);padding-top:18px'; o.innerHTML = '<p id="wait"><b>Claude가 생각하고 있어요</b><br><small>처음에는 허용할지 물어봐요. 일정은 1분쯤 걸릴 수 있어요.</small></p><div class="acts"><button type="button" data-stop>그만두기</button></div>'; o.scrollIntoView({ block: 'nearest' });
+  o.hidden = false; o.style.cssText = 'display:grid;gap:12px;border-top:2px solid var(--line);padding-top:18px'; o.innerHTML = '<p id="wait"><b>Claude가 생각하고 있어요</b><br><small>처음에는 허용할지 물어봐요. 일정은 1분쯤 걸릴 수 있어요.</small></p><div class="acts"><button type="button" data-stop>그만두기</button></div>' + (prev ? planBoard(prev, null) : kind === 'edit' && trip() ? board(null, tripPlaces(trip()), noHeads(trip())) : ''); $('#wait').scrollIntoView({ block: 'center' });
   let msg = '';
   try {
     const r = await sample.json(`${BASE}\n\n할 일: ${K[kind].rule}\n\n오늘은 ${today()}.\n${prompt}`, { signal: ctl.signal, cache: false, modelTier: ['plan', 'edit'].includes(kind) ? 'default' : kind === 'talk' ? 'quick' : 'default', onText: ({ text }) => { const n = (text.match(/"(?:name|item)"\s*:/g) || []).length; if (me === turn && n && $('#wait b')) $('#wait b').textContent = `적고 있어요. 지금까지 ${n}개`; }, ...opts });
     if (!r || typeof r !== 'object' || Array.isArray(r)) throw { code: 'invalid_json' }; st.res[kind] = r; if (kind === 'plan') st.prev = arr(r.days).length ? prev : null;
   } catch (e) { if (e?.code !== 'cancelled') msg = ERR[e?.code] || 'Claude와 연결이 끊겼어요. 잠시 뒤 다시 눌러주세요.'; }
-  if (me !== turn) return; document.body.classList.remove('busy'); draw(); if (msg) say(msg); else if (st.res[kind]) $('#out').scrollIntoView({ block: 'start' });
+  if (me !== turn) return; document.body.classList.remove('busy'); draw(); if (msg) { const e = prev && $('#more .err'); if (e) e.textContent = msg; else say(msg); } else if (st.res[kind]) $('#out').scrollIntoView({ block: 'start' });
 }
 const ok = () => ready && sample ? true : (say(ready ? '여기서는 Claude를 부를 수 없어요. claude.ai에서 로그인하고 이 페이지를 열어주세요.' : 'Claude를 연결하고 있어요. 잠시 뒤 다시 눌러주세요.'), false);
 $('#form').onsubmit = e => {
@@ -135,7 +142,7 @@ $('#form').onchange = async e => {
   run(st.kind, '첨부한 사진을 읽어줘.', { images: [b] });
 };
 document.addEventListener('input', e => { if (e.target.id === 'ask') st.text[st.kind] = e.target.value; if (e.target.id === 'code') { st.code = e.target.value; if (trip()) draw(); else if (e.target.value.trim().length > 20) say('갈래 일정이 아니거나 중간에 잘렸어요. 다시 복사해 주세요.'); } });
-document.addEventListener('submit', e => { if (e.target.id !== 'more') return; e.preventDefault(); const q = $('#again').value.trim(); if (!q) return $('#again').focus(); if (ok()) run('plan', `<지금_일정>${JSON.stringify(st.res.plan)}</지금_일정>\n<부탁>\n위 일정을 이렇게 고쳐줘. 말하지 않은 것은 장소 이름과 시간까지 글자 그대로 두고 전체 일정을 다시 적어줘. note에는 무엇을 왜 바꿨는지 한 문장으로 적어줘: ${q}\n</부탁>`, {}, st.res.plan); });
+document.addEventListener('submit', e => { if (e.target.id !== 'more') return; e.preventDefault(); const q = $('#again').value.trim(); if (!q) return $('#again').focus(); if (ok()) { const old = st.res.plan; run('plan', `<지금_일정>${JSON.stringify(st.res.plan)}</지금_일정>\n<부탁>\n위 일정을 이렇게 고쳐줘. 말하지 않은 것은 장소 이름과 시간까지 글자 그대로 두고 전체 일정을 다시 적어줘. note에는 무엇을 왜 바꿨는지 한 문장으로 적어줘: ${q}\n</부탁>`, {}, old).then(() => { const a = $('#again'); if (a && st.res.plan === old) { a.value = q; a.scrollIntoView({ block: 'center' }); } }); }; });
 document.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.k) { st.kind = b.dataset.k; draw(); $(`[data-k=${st.kind}]`).focus(); }
